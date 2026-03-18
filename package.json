@@ -1,7 +1,7 @@
 {
   "name": "@tosave04/dolibarr-utils-ts",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Typescript communication tools, zod schemas and utils for Dolibarr REST API",
   "author": "Thomas Savournin <tosave.vbl@gmail.com>",
   "license": "GPL-3.0",
@@ -31,21 +31,23 @@
     "test": "jest",
     "test-dist": "node dist/test.js",
     "login": "npm login",
-    "publish": "npm publish --access public"
+    "publish:build": "npm run test && npm run build && npm run test-dist",
+    "publish:upload": "npm publish --access public",
+    "publish:beta": "npm publish --tag beta"
   },
   "devDependencies": {
-    "@types/jest": "^29.5.12",
-    "@types/node": "^22.0.2",
-    "jest": "^29.7.0",
-    "ts-jest": "^29.2.4",
-    "tsup": "^8.2.4",
-    "typescript": "^5.5.4"
+    "@types/jest": "^30.0.0",
+    "@types/node": "^25.5.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.6",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
-    "zod": "^3.23.8"
+    "zod": "^4.3.6"
   },
   "peerDependencies": {
-    "zod": ">= 3.0.0"
+    "zod": ">= 4.0.0"
   },
   "peerDependenciesMeta": {
     "zod": {

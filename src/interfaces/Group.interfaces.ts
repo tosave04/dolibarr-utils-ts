@@ -9,6 +9,7 @@ export const GroupSchema = z
 		datec: z.number(),
 		datem: z.any(),
 		members: z.record(
+			z.string(),
 			z.object({
 				element: z.string(),
 				table_element: z.string(),
@@ -72,17 +73,17 @@ export const GroupSchema = z
 				lang: z.any(),
 				rights: z.object({
 					user: z.object({
-						user: z.record(z.any()),
-						self: z.record(z.any()),
-						user_advance: z.record(z.any()),
-						self_advance: z.record(z.any()),
-						group_advance: z.record(z.any()),
+						user: z.record(z.string(), z.any()),
+						self: z.record(z.string(), z.any()),
+						user_advance: z.record(z.string(), z.any()),
+						self_advance: z.record(z.string(), z.any()),
+						group_advance: z.record(z.string(), z.any()),
 					}),
 				}),
 				all_permissions_are_loaded: z.number(),
 				nb_rights: z.number(),
 				user_group_list: z.any(),
-				conf: z.record(z.any()),
+				conf: z.record(z.string(), z.any()),
 				default_values: z.any(),
 				lastsearch_values_tmp: z.any(),
 				lastsearch_values: z.any(),
@@ -103,6 +104,7 @@ export const GroupSchema = z
 				default_range: z.any(),
 				fk_warehouse: z.any(),
 				fields: z.record(
+					z.string(),
 					z.object({
 						type: z.string(),
 						label: z.string(),
@@ -114,7 +116,7 @@ export const GroupSchema = z
 						comment: z.string().optional(),
 						showoncombobox: z.number(),
 						searchall: z.number(),
-					})
+					}),
 				),
 				db: z.object({
 					db: z.object({
@@ -243,7 +245,7 @@ export const GroupSchema = z
 				liste_limit: z.number(),
 				clicktodial_loaded: z.number(),
 				usergroup_entity: z.array(z.string()),
-			})
+			}),
 		),
 		id: z.number(),
 		import_key: z.any(),

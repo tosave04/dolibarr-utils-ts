@@ -36,8 +36,8 @@ export const EncoursSchema = z.object({
 	opened: z.number(),
 	total_ht: z.number(),
 	total_ttc: z.number(),
-	refs: z.record(z.string()),
-	refsopened: z.record(z.string()),
+	refs: z.record(z.string(), z.string()),
+	refsopened: z.record(z.string(), z.string()),
 })
 
 export interface Encours extends z.infer<typeof EncoursSchema> {}

@@ -2,6 +2,7 @@ import { z } from "zod"
 
 // Sous-objet userassigned
 const UserAssignedSchema = z.record(
+	z.string(),
 	z
 		.object({
 			id: z.string(),
@@ -10,7 +11,7 @@ const UserAssignedSchema = z.record(
 			transparency: z.string(),
 		})
 		.partial()
-		.catchall(z.any())
+		.catchall(z.any()),
 )
 
 export const AgendaEventSchema = z
