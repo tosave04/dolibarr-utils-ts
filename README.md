@@ -1,6 +1,6 @@
 # @tosave04/dolibarr-utils-ts
 
-> **⚠️ Breaking Change :** La migration vers Zod 4 est en cours. Des changements majeurs sur les schémas sont à prévoir. Veuillez vérifier la compatibilité de vos implémentations existantes lors de la mise à jour.
+> **⚠️ Breaking Change :** The migration to Zod 4 is underway. Major changes to schemas are expected. Please verify the compatibility of your existing implementations when upgrading.
 
 Typescript communication tools, Zod schemas, and utilities for the Dolibarr REST API.
 

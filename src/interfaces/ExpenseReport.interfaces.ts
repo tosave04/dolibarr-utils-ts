@@ -1,0 +1,101 @@
+import { z } from "zod"
+import { LineSchema } from "./Line.interfaces.js"
+import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
+
+export const ExpenseReportSchema = z
+	.object({
+		id: z.any(),
+		entity: z.any(),
+		ref: z.any(),
+		ref_ext: z.any(),
+		fk_user_author: z.any(),
+		fk_user_modif: z.any(),
+		fk_user_valid: z.any(),
+		fk_user_validator: z.any(),
+		fk_user_approve: z.any(),
+		fk_user_refuse: z.any(),
+		fk_user_cancel: z.any(),
+		date_debut: z.any(),
+		date_fin: z.any(),
+		date_create: z.any(),
+		date_valid: z.any(),
+		date_approve: z.any(),
+		date_refuse: z.any(),
+		date_cancel: z.any(),
+		fk_statut: z.any(),
+		status: z.any(),
+		fk_c_paiement: z.any(),
+		paid: z.any(),
+		note_public: z.any(),
+		note_private: z.any(),
+		detail_refuse: z.any(),
+		detail_cancel: z.any(),
+		fk_bank_account: z.any(),
+		total_ht: z.any(),
+		total_tva: z.any(),
+		total_ttc: z.any(),
+		localtax1: z.any(),
+		localtax2: z.any(),
+		lines: z.array(LineSchema),
+		fk_multicurrency: z.any(),
+		multicurrency_code: z.any(),
+		multicurrency_tx: z.any(),
+		multicurrency_total_ht: z.any(),
+		multicurrency_total_tva: z.any(),
+		multicurrency_total_ttc: z.any(),
+		validateFieldsErrors: z.array(z.any()),
+		import_key: z.any(),
+		array_options: z.any(),
+		array_languages: z.any(),
+		linked_objects: z.any(),
+		linkedObjectsIds: LinkedObjectsIdsSchema.or(z.null()).or(z.any()),
+		linkedObjectsFullLoaded: z.any(),
+		canvas: z.any(),
+		fk_project: z.any(),
+		fk_projet: z.any(),
+		contact_id: z.any(),
+		user: z.any(),
+		origin: z.any(),
+		origin_id: z.any(),
+		country_id: z.any(),
+		country_code: z.any(),
+		state_id: z.any(),
+		region_id: z.any(),
+		barcode_type: z.any(),
+		barcode_type_coder: z.any(),
+		model_pdf: z.any(),
+		last_main_doc: z.any(),
+		fk_bank: z.any(),
+		fk_account: z.any(),
+		mode_reglement_id: z.any(),
+		mode_reglement_code: z.any(),
+		cond_reglement_id: z.any(),
+		cond_reglement_code: z.any(),
+		deposit_percent: z.any(),
+		module_source: z.any(),
+		pos_source: z.any(),
+	})
+	.partial()
+	.catchall(z.any())
+
+export interface ExpenseReport extends z.infer<typeof ExpenseReportSchema> {}
+
+export const ExpenseReportPaymentSchema = z
+	.object({
+		id: z.any(),
+		ref: z.any(),
+		fk_expensereport: z.any(),
+		datec: z.any(),
+		datep: z.any(),
+		amount: z.any(),
+		fk_typepayment: z.any(),
+		num_payment: z.any(),
+		note: z.any(),
+		fk_bank: z.any(),
+		fk_user_creat: z.any(),
+		fk_user_modif: z.any(),
+	})
+	.partial()
+	.catchall(z.any())
+
+export interface ExpenseReportPayment extends z.infer<typeof ExpenseReportPaymentSchema> {}

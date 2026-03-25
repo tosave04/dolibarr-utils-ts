@@ -1,22 +1,45 @@
 import { get, post, put, deleteRequest, patch } from "./methods/_rest.js"
+import { accountancy } from "./methods/accountancy.js"
 import { agendaevents } from "./methods/agendaevents.js"
+import { boms } from "./methods/boms.js"
 import { bankaccounts } from "./methods/bankaccounts.js"
 import { categories } from "./methods/categories.js"
 import { contacts } from "./methods/contacts.js"
+import { contracts } from "./methods/contracts.js"
 import { documents } from "./methods/documents.js"
+import { donations } from "./methods/donations.js"
+import { expensereports } from "./methods/expensereports.js"
+import { eventattendees } from "./methods/eventattendees.js"
 import { invoices } from "./methods/invoices.js"
+import { interventions } from "./methods/interventions.js"
+import { knowledgemanagement } from "./methods/knowledgemanagement.js"
+import { members } from "./methods/members.js"
+import { mos } from "./methods/mos.js"
+import { multicurrencies } from "./methods/multicurrencies.js"
+import { objectlinks } from "./methods/objectlinks.js"
 import { login } from "./methods/login.js"
 import { orders } from "./methods/orders.js"
+import { partnerships } from "./methods/partnerships.js"
 import { products } from "./methods/products.js"
+import { projects } from "./methods/projects.js"
 import { proposals } from "./methods/proposals.js"
+import { receptions } from "./methods/receptions.js"
+import { recruitments } from "./methods/recruitments.js"
+import { salaries } from "./methods/salaries.js"
 import { setup } from "./methods/setup.js"
 import { shipments } from "./methods/shipments.js"
 import { status } from "./methods/status.js"
 import { stockmovements } from "./methods/stockmovements.js"
+import { subscriptions } from "./methods/subscriptions.js"
+import { supplierorders } from "./methods/supplierorders.js"
+import { supplierinvoices } from "./methods/supplierinvoices.js"
+import { supplierproposals } from "./methods/supplierproposals.js"
+import { tasks } from "./methods/tasks.js"
 import { thirdparties } from "./methods/thirdparties.js"
 import { tickets } from "./methods/tickets.js"
 import { users } from "./methods/users.js"
 import { warehouses } from "./methods/warehouses.js"
+import { workstations } from "./methods/workstations.js"
 import { savtosave } from "./methods/external/savtosave.js"
 import type { Line } from "./interfaces/Line.interfaces.js"
 
@@ -192,7 +215,11 @@ export class DolibarrApi {
 
 	// Modules
 
+	accountancy: ReturnType<typeof accountancy> = accountancy.call(this)
+
 	agendaevents: ReturnType<typeof agendaevents> = agendaevents.call(this)
+
+	boms: ReturnType<typeof boms> = boms.call(this)
 
 	bankaccounts: ReturnType<typeof bankaccounts> = bankaccounts.call(this)
 
@@ -200,17 +227,47 @@ export class DolibarrApi {
 
 	contacts: ReturnType<typeof contacts> = contacts.call(this)
 
+	contracts: ReturnType<typeof contracts> = contracts.call(this)
+
 	documents: ReturnType<typeof documents> = documents.call(this)
+
+	donations: ReturnType<typeof donations> = donations.call(this)
+
+	expensereports: ReturnType<typeof expensereports> = expensereports.call(this)
+
+	eventattendees: ReturnType<typeof eventattendees> = eventattendees.call(this)
 
 	invoices: ReturnType<typeof invoices> = invoices.call(this)
 
+	interventions: ReturnType<typeof interventions> = interventions.call(this)
+
+	knowledgemanagement: ReturnType<typeof knowledgemanagement> = knowledgemanagement.call(this)
+
+	members: ReturnType<typeof members> = members.call(this)
+
 	login: ReturnType<typeof login> = login.call(this)
+
+	mos: ReturnType<typeof mos> = mos.call(this)
+
+	multicurrencies: ReturnType<typeof multicurrencies> = multicurrencies.call(this)
+
+	objectlinks: ReturnType<typeof objectlinks> = objectlinks.call(this)
 
 	orders: ReturnType<typeof orders> = orders.call(this)
 
+	partnerships: ReturnType<typeof partnerships> = partnerships.call(this)
+
 	products: ReturnType<typeof products> = products.call(this)
 
+	projects: ReturnType<typeof projects> = projects.call(this)
+
 	proposals: ReturnType<typeof proposals> = proposals.call(this)
+
+	receptions: ReturnType<typeof receptions> = receptions.call(this)
+
+	recruitments: ReturnType<typeof recruitments> = recruitments.call(this)
+
+	salaries: ReturnType<typeof salaries> = salaries.call(this)
 
 	setup: ReturnType<typeof setup> = setup.call(this)
 
@@ -220,6 +277,16 @@ export class DolibarrApi {
 
 	stockmovements: ReturnType<typeof stockmovements> = stockmovements.call(this)
 
+	subscriptions: ReturnType<typeof subscriptions> = subscriptions.call(this)
+
+	supplierinvoices: ReturnType<typeof supplierinvoices> = supplierinvoices.call(this)
+
+	supplierorders: ReturnType<typeof supplierorders> = supplierorders.call(this)
+
+	supplierproposals: ReturnType<typeof supplierproposals> = supplierproposals.call(this)
+
+	tasks: ReturnType<typeof tasks> = tasks.call(this)
+
 	thirdparties: ReturnType<typeof thirdparties> = thirdparties.call(this)
 
 	tickets: ReturnType<typeof tickets> = tickets.call(this)
@@ -227,6 +294,8 @@ export class DolibarrApi {
 	users: ReturnType<typeof users> = users.call(this)
 
 	warehouses: ReturnType<typeof warehouses> = warehouses.call(this)
+
+	workstations: ReturnType<typeof workstations> = workstations.call(this)
 
 	// External modules
 
