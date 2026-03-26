@@ -72,7 +72,9 @@ export * from "./TicketType.interfaces"
 export * from "./Town.interfaces"
 export * from "./User.interfaces"
 export * from "./Warehouse.interfaces"
+export * from "./WebhookTarget.interfaces"
 export * from "./Workstation.interfaces"
+export * from "./ZapierHook.interfaces"
 
 // Exporting external module methods
 export * from "./external/SavTosave.interfaces"

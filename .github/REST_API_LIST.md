@@ -71,6 +71,8 @@ Ce document recense **tous les modules REST API** exposés par Dolibarr v22.0.4 
 | **eventattendees** | `api_eventattendees.class.php` | `/eventattendees` | ✅ | ✅ | ✅ |
 | **accountancy** | `api_accountancy.class.php` | `/accountancy` | ✅ | N/A | ✅ |
 | **workstations** | `api_workstations.class.php` | `/workstations` | ✅ | ✅ | ✅ |
+| **webhook** | `api_webhook.class.php` | `/webhook` | ✅ | ✅ | ✅ |
+| **zapier** | `api_zapier.class.php` | `/zapier` | ✅ | ✅ | ✅ |
 
 ---
 
@@ -79,8 +81,6 @@ Ce document recense **tous les modules REST API** exposés par Dolibarr v22.0.4 
 | Module API | Fichier PHP | Endpoint REST | Méthodes | Schéma Zod | Tests | Priorité |
 |---|---|---|---|---|---|---|
 | **memberstypes** | `api_memberstypes.class.php` | `/memberstypes` | ⚠️ | ⚠️ | ⚠️ | Couvert par module `members` (listTypes, getType, createType, updateType, deleteType) |
-| **webhook** | `api_webhook.class.php` | `/webhook` | ❌ | ❌ | ❌ | ⚪ Optionnel |
-| **zapier** | `api_zapier.class.php` | `/zapier` | ❌ | ❌ | ❌ | ⚪ Optionnel |
 
 ---
 
@@ -114,12 +114,12 @@ Ces modules existent dans Dolibarr mais n'exposent pas d'API REST :
 | Métrique | Valeur |
 |---|---|
 | **Total modules API Dolibarr v22.0.4** | 44 (hors `access`) |
-| **Modules implémentés** | 41 (+ memberstypes couvert par members) |
-| **Modules non implémentés** | 2 (webhook, zapier — optionnels) |
-| **Couverture modules** | **95%** |
-| **Couverture endpoints** | **~100%** (audit complet Phase 5.1 — tous les endpoints PHP couverts) |
-| **Tests** | 521 tests, 44 suites |
-| **Objectif** | **100%** |
+| **Modules implémentés** | 44 (+ memberstypes couvert par members) |
+| **Modules non implémentés** | 0 |
+| **Couverture modules** | **100%** |
+| **Couverture endpoints** | **100%** (audit complet Phase 5.1 + Phase 4) |
+| **Tests** | 534 tests, 46 suites |
+| **Objectif** | **100%** ✅ |
 
 ### Détail par priorité (modules non implémentés)
 
@@ -128,7 +128,7 @@ Ces modules existent dans Dolibarr mais n'exposent pas d'API REST :
 | 🔴 Haute | 0 | ~~contracts, projects, tasks, members, supplierorders, supplierinvoices~~ ✅ |
 | 🟠 Moyenne | 0 | ~~supplierproposals, expensereports, interventions, donations, subscriptions, memberstypes~~ ✅ |
 | 🟡 Basse | 0 | ~~boms, mos, receptions, multicurrencies, salaries, partnerships, recruitments, knowledgemanagement, eventattendees, accountancy, workstations, objectlinks~~ ✅ |
-| ⚪ Optionnel | 2 | webhook, zapier |
+| ⚪ Optionnel | 0 | ~~webhook, zapier~~ ✅ |
 
 ---
 

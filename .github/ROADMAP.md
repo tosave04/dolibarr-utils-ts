@@ -1,7 +1,7 @@
 # 🗺️ ROADMAP — Couverture 100% API REST Dolibarr v22.0.4
 
 > **Objectif** : Implémenter tous les modules de l'API REST Dolibarr v22.0.4 avec schémas Zod, méthodes typées et tests.
-> **État actuel** : 41/44 modules (95%) — 521 tests, 44 suites, couverture endpoints ~100%
+> **État actuel** : 44/44 modules (100%) — 534 tests, 46 suites, couverture endpoints 100%
 > **Référence** : [REST_API_LIST.md](./REST_API_LIST.md)
 
 ---
@@ -84,12 +84,21 @@
 
 ## Phase 4 — Modules optionnels ⚪
 
-> **Objectif** : Intégrations tierces (Zapier, Webhook). À implémenter sur demande uniquement.
+> **Objectif** : Intégrations tierces (Zapier, Webhook).
 
-| # | Module | Endpoint | Statut |
-|---|---|---|---|
-| 4.1 | **webhook** | `/webhook` | ⬜ Optionnel |
-| 4.2 | **zapier** | `/zapier` | ⬜ Optionnel |
+| # | Module | Endpoint | Schéma Zod | Méthodes | Tests | Statut |
+|---|---|---|---|---|---|---|
+| 4.1 | **webhook** | `/webhook` | `WebhookTarget.interfaces.ts` | `webhook.ts` | `Webhook.test.ts` | ✅ Done |
+| 4.2 | **zapier** | `/zapier` | `ZapierHook.interfaces.ts` | `zapier.ts` | `Zapier.test.ts` | ✅ Done |
+
+### Livrables Phase 4
+
+- [x] 2 fichiers schéma Zod + interface dans `src/interfaces/`
+- [x] 2 fichiers méthodes dans `src/methods/`
+- [x] 2 fichiers tests dans `tests/`
+- [x] Exports dans `src/interfaces/index.ts`
+- [x] Modules dans `DolibarrApi.class.ts`
+- [x] `yarn test && yarn build && yarn test-dist` ✅
 
 ---
 
@@ -175,8 +184,8 @@ yarn test && yarn build && yarn test-dist
 | **Phase 1 ✅** (+6) | **24** | **55%** |
 | **Phase 2 ✅** (+6) | **30** | **68%** |
 | **Phase 3 ✅** (+12) | **42** | **95%** |
-| Phase 4 (+2) | 44 | 100% |
-| **Phase 5.1 ✅** | 42 | **95% modules, ~100% endpoints** |
+| **Phase 4 ✅** (+2) | **44** | **100%** |
+| **Phase 5.1 ✅** | 44 | **100% modules, 100% endpoints** |
 
 ---
 

@@ -39,7 +39,9 @@ import { thirdparties } from "./methods/thirdparties.js"
 import { tickets } from "./methods/tickets.js"
 import { users } from "./methods/users.js"
 import { warehouses } from "./methods/warehouses.js"
+import { webhook } from "./methods/webhook.js"
 import { workstations } from "./methods/workstations.js"
+import { zapier } from "./methods/zapier.js"
 import { savtosave } from "./methods/external/savtosave.js"
 import type { Line } from "./interfaces/Line.interfaces.js"
 
@@ -295,7 +297,11 @@ export class DolibarrApi {
 
 	warehouses: ReturnType<typeof warehouses> = warehouses.call(this)
 
+	webhook: ReturnType<typeof webhook> = webhook.call(this)
+
 	workstations: ReturnType<typeof workstations> = workstations.call(this)
+
+	zapier: ReturnType<typeof zapier> = zapier.call(this)
 
 	// External modules
 

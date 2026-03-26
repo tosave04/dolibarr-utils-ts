@@ -4,6 +4,49 @@
 
 ---
 
+## Phase 4 — Modules optionnels (Mars 2026)
+
+### 🆕 2 nouveaux modules
+
+| Module | Endpoint | Méthodes | Schéma Zod | Tests |
+|---|---|---|---|---|
+| **webhook** | `/webhook` | 6 | `WebhookTarget.interfaces.ts` | ✅ |
+| **zapier** | `/zapier` | 5 | `ZapierHook.interfaces.ts` | ✅ |
+
+### Détail des endpoints
+
+#### `webhook` (6 méthodes)
+
+| Méthode | HTTP | Endpoint |
+|---|---|---|
+| `list` | GET | `webhook` |
+| `getById` | GET | `webhook/{id}` |
+| `create` | POST | `webhook` |
+| `update` | PUT | `webhook/{id}` |
+| `delete` | DELETE | `webhook/{id}` |
+| `listTriggers` | GET | `webhook/triggers` |
+
+#### `zapier` (5 méthodes)
+
+| Méthode | HTTP | Endpoint |
+|---|---|---|
+| `list` | GET | `zapier/hooks` |
+| `getById` | GET | `zapier/hooks/{id}` |
+| `create` | POST | `zapier/hook` |
+| `delete` | DELETE | `zapier/hook/{id}` |
+| `getModulesChoices` | GET | `zapier/getmoduleschoices` |
+
+### 📊 Statistiques
+
+| Métrique | Avant | Après |
+|---|---|---|
+| Tests | 521 | **534** |
+| Test suites | 44 | **46** |
+| Modules couverts | 41 (95%) | **44 (100%)** |
+| Build | CJS + ESM + DTS | CJS + ESM + DTS |
+
+---
+
 ## Phase 5.1 — Audit & Implémentation endpoints manquants (Mars 2026)
 
 ### 🔍 Audit complet
@@ -162,5 +205,6 @@ Les 18 modules suivants étaient déjà implémentés avant les phases de roadma
 | Phase 1 | +6 modules | +76 tests | Juillet 2025 |
 | Phase 2 | +5 modules (+1 couvert) | +37 tests | Juillet 2025 |
 | Phase 3 | +12 modules | +77 tests | Juillet 2025 |
+| Phase 4 | +2 modules | +13 tests | Mars 2026 |
 | Phase 5.1 | +31 endpoints | +31 tests | Mars 2026 |
-| **Total** | **41 modules** | **521 tests** | — |
+| **Total** | **44 modules** | **534 tests** | — |
