@@ -176,4 +176,44 @@ describe("Dolibarr Thirdparties", () => {
 		const response = await api.thirdparties.getByEmail("test")
 		expect(response).toEqual({ data: "test" })
 	})
+
+	it("should add a representative to a thirdparty", async () => {
+		const response = await api.thirdparties.addRepresentative(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should delete a representative from a thirdparty", async () => {
+		const response = await api.thirdparties.deleteRepresentative(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get notifications for a thirdparty", async () => {
+		const response = await api.thirdparties.getNotifications(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should create a notification for a thirdparty", async () => {
+		const response = await api.thirdparties.createNotification(1, { actionid: 1 })
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should create a notification by code for a thirdparty", async () => {
+		const response = await api.thirdparties.createNotificationByCode(1, "ORDER_VALIDATE")
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should delete a notification from a thirdparty", async () => {
+		const response = await api.thirdparties.deleteNotification(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should update a notification for a thirdparty", async () => {
+		const response = await api.thirdparties.updateNotification(1, 1, { actionid: 2 })
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get a thirdparty by accounts", async () => {
+		const response = await api.thirdparties.getByAccounts("website", "ACC123")
+		expect(response).toEqual({ data: "test" })
+	})
 })

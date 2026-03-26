@@ -136,6 +136,11 @@ describe("Dolibarr Invoices", () => {
 		expect(response).toEqual({ data: "test" })
 	})
 
+	it("should create an invoice from a contract", async () => {
+		const response = await api.invoices.createFromContract(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
 	it("should update a payment", async () => {
 		const response = await api.invoices.updatePayment(1)
 		expect(response).toEqual({ data: "test" })

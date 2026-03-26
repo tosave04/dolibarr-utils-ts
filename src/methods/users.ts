@@ -41,6 +41,24 @@ export function users(this: DolibarrApi): ReturnType<typeof usersTypes> {
 	const getByLogin = (login: string, parameters?: { includepermissions?: number }, init?: RequestInit) =>
 		this.get<User>(`users/login/${login}`, parameters, init)
 
+	const setPassword = (id: number, init?: RequestInit) =>
+		this.get<string>(`users/${id}/setPassword`, undefined, init)
+
+	const getNotifications = (id: number, init?: RequestInit) =>
+		this.get<unknown[]>(`users/${id}/notifications`, undefined, init)
+
+	const createNotification = (id: number, data: Record<string, unknown>, init?: RequestInit) =>
+		this.post<number>(`users/${id}/notifications`, data, init)
+
+	const createNotificationByCode = (id: number, code: string, init?: RequestInit) =>
+		this.post<number>(`users/${id}/notificationsbycode/${code}`, undefined, init)
+
+	const deleteNotification = (id: number, notification_id: number, init?: RequestInit) =>
+		this.delete<{ success: { code: number; message: string } }>(`users/${id}/notifications/${notification_id}`, undefined, init)
+
+	const updateNotification = (id: number, notification_id: number, data: Record<string, unknown>, init?: RequestInit) =>
+		this.put<unknown>(`users/${id}/notifications/${notification_id}`, data, init)
+
 	return {
 		list,
 		create,
@@ -54,6 +72,12 @@ export function users(this: DolibarrApi): ReturnType<typeof usersTypes> {
 		getGroup,
 		getUserProperties,
 		getByLogin,
+		setPassword,
+		getNotifications,
+		createNotification,
+		createNotificationByCode,
+		deleteNotification,
+		updateNotification,
 	}
 }
 
@@ -231,4 +255,51 @@ export declare function usersTypes(this: DolibarrApi): {
 		},
 		init?: RequestInit
 	) => Promise<User>
+
+	/**
+	 * Set password of a user. A new password is generated if none is provided.
+	 * @param	number	id		User ID
+	 * @return	Promise<string>	New password
+	 */
+	setPassword: (id: number, init?: RequestInit) => Promise<string>
+
+	/**
+	 * Get notifications of a user
+	 * @param	number	id		User ID
+	 * @return	Promise<unknown[]>	Array of notification objects
+	 */
+	getNotifications: (id: number, init?: RequestInit) => Promise<unknown[]>
+
+	/**
+	 * Create a notification for a user
+	 * @param	number					id		User ID
+	 * @param	Record<string, unknown>	data	Notification data
+	 * @return	Promise<number>					ID of notification
+	 */
+	createNotification: (id: number, data: Record<string, unknown>, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Create a notification by trigger code for a user
+	 * @param	number	id		User ID
+	 * @param	string	code	Trigger code
+	 * @return	Promise<number>	ID of notification
+	 */
+	createNotificationByCode: (id: number, code: string, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Delete a notification of a user
+	 * @param	number	id					User ID
+	 * @param	number	notification_id		Notification ID
+	 * @return	Promise<{ success: { code: number; message: string } }>
+	 */
+	deleteNotification: (id: number, notification_id: number, init?: RequestInit) => Promise<{ success: { code: number; message: string } }>
+
+	/**
+	 * Update a notification of a user
+	 * @param	number					id					User ID
+	 * @param	number					notification_id		Notification ID
+	 * @param	Record<string, unknown>	data				Notification data
+	 * @return	Promise<unknown>
+	 */
+	updateNotification: (id: number, notification_id: number, data: Record<string, unknown>, init?: RequestInit) => Promise<unknown>
 }

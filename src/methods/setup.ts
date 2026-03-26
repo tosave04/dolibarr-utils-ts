@@ -137,6 +137,39 @@ export function setup(this: DolibarrApi): ReturnType<typeof setupTypes> {
 
 	const enabledModulesList = (init?: RequestInit) => this.get<string[]>(`setup/modules`, undefined, init)
 
+	const actionTriggersList = (init?: RequestInit) =>
+		this.get<unknown[]>(`setup/actiontriggers`, undefined, init)
+
+	const regionsList = (
+		parameters?: { filter?: string; lang?: string } & Omit<DefaultParameters, "active">,
+		init?: RequestInit
+	) => this.get<unknown[]>(`setup/dictionary/regions`, parameters, init)
+
+	const getRegion = (id: number, init?: RequestInit) =>
+		this.get<unknown>(`setup/dictionary/regions/${id}`, undefined, init)
+
+	const getRegionByCode = (code: string, init?: RequestInit) =>
+		this.get<unknown>(`setup/dictionary/regions/byCode/${code}`, undefined, init)
+
+	const getConfs = (init?: RequestInit) => this.get<unknown>(`setup/conf`, undefined, init)
+
+	const incotermsList = (
+		parameters?: { lang?: string } & DefaultParameters,
+		init?: RequestInit
+	) => this.get<unknown[]>(`setup/dictionary/incoterms`, parameters, init)
+
+	const deleteExtrafield = (elementtype: string, attrname: string, init?: RequestInit) =>
+		this.delete<{ success: { code: number; message: string } }>(`setup/extrafields/${elementtype}/${attrname}`, undefined, init)
+
+	const getExtrafield = (elementtype: string, attrname: string, init?: RequestInit) =>
+		this.get<ExtraField>(`setup/extrafields/${elementtype}/${attrname}`, undefined, init)
+
+	const createExtrafield = (elementtype: string, attrname: string, data: Record<string, unknown>, init?: RequestInit) =>
+		this.post<number>(`setup/extrafields/${elementtype}/${attrname}`, data, init)
+
+	const updateExtrafield = (elementtype: string, attrname: string, data: Record<string, unknown>, init?: RequestInit) =>
+		this.put<unknown>(`setup/extrafields/${elementtype}/${attrname}`, data, init)
+
 	return {
 		checkIntegrity,
 		getCompanyProperties,
@@ -171,6 +204,16 @@ export function setup(this: DolibarrApi): ReturnType<typeof setupTypes> {
 		getEstablishment,
 		extraFieldsList,
 		enabledModulesList,
+		actionTriggersList,
+		regionsList,
+		getRegion,
+		getRegionByCode,
+		getConfs,
+		incotermsList,
+		deleteExtrafield,
+		getExtrafield,
+		createExtrafield,
+		updateExtrafield,
 	}
 }
 
@@ -655,4 +698,85 @@ export declare function setupTypes(this: DolibarrApi): {
 	 * @return	string[]	Data without useless information
 	 */
 	enabledModulesList: (init?: RequestInit) => Promise<string[]>
+
+	/**
+	 * Get list of action triggers
+	 * @return	Promise<unknown[]>	Array of action trigger objects
+	 */
+	actionTriggersList: (init?: RequestInit) => Promise<unknown[]>
+
+	/**
+	 * Get list of regions
+	 * @param	string	parameters.filter	To filter the regions by name
+	 * @param	string	parameters.lang		To get the translated name
+	 * @return	Promise<unknown[]>	Array of region objects
+	 */
+	regionsList: (
+		parameters?: { filter?: string; lang?: string } & Omit<DefaultParameters, "active">,
+		init?: RequestInit
+	) => Promise<unknown[]>
+
+	/**
+	 * Get region by ID
+	 * @param	number	id	ID of region
+	 * @return	Promise<unknown>
+	 */
+	getRegion: (id: number, init?: RequestInit) => Promise<unknown>
+
+	/**
+	 * Get region by code
+	 * @param	string	code	Code of region
+	 * @return	Promise<unknown>
+	 */
+	getRegionByCode: (code: string, init?: RequestInit) => Promise<unknown>
+
+	/**
+	 * Get configuration values
+	 * @return	Promise<unknown>
+	 */
+	getConfs: (init?: RequestInit) => Promise<unknown>
+
+	/**
+	 * Get list of incoterms
+	 * @param	string	parameters.lang		To get the translated label
+	 * @return	Promise<unknown[]>	Array of incoterm objects
+	 */
+	incotermsList: (
+		parameters?: { lang?: string } & DefaultParameters,
+		init?: RequestInit
+	) => Promise<unknown[]>
+
+	/**
+	 * Delete an extrafield by element type and attribute name
+	 * @param	string	elementtype		Element type (e.g. 'thirdparty', 'product', etc.)
+	 * @param	string	attrname		Attribute name
+	 * @return	Promise<{ success: { code: number; message: string } }>
+	 */
+	deleteExtrafield: (elementtype: string, attrname: string, init?: RequestInit) => Promise<{ success: { code: number; message: string } }>
+
+	/**
+	 * Get an extrafield by element type and attribute name
+	 * @param	string	elementtype		Element type
+	 * @param	string	attrname		Attribute name
+	 * @return	Promise<ExtraField>
+	 */
+	getExtrafield: (elementtype: string, attrname: string, init?: RequestInit) => Promise<ExtraField>
+
+	/**
+	 * Create an extrafield
+	 * @param	string					elementtype		Element type
+	 * @param	string					attrname		Attribute name
+	 * @param	Record<string, unknown>	data			Extrafield data
+	 * @return	Promise<number>
+	 */
+	createExtrafield: (elementtype: string, attrname: string, data: Record<string, unknown>, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Update an extrafield
+	 * @param	string					elementtype		Element type
+	 * @param	string					attrname		Attribute name
+	 * @param	Record<string, unknown>	data			Extrafield data
+	 * @return	Promise<unknown>
+	 */
+	updateExtrafield: (elementtype: string, attrname: string, data: Record<string, unknown>, init?: RequestInit) => Promise<unknown>
 }

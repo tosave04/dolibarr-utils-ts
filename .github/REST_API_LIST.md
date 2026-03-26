@@ -1,7 +1,7 @@
 # 📋 Dolibarr REST API — Liste complète des modules (v22.0.4)
 
 > **Source** : [github.com/Dolibarr/dolibarr (tag 22.0.4)](https://github.com/Dolibarr/dolibarr/tree/22.0.4)
-> **Dernière mise à jour** : Juillet 2025
+> **Dernière mise à jour** : Mars 2026 (Phase 5.1 — Audit complet + implémentation endpoints manquants)
 
 Ce document recense **tous les modules REST API** exposés par Dolibarr v22.0.4 et leur état d'implémentation dans `@tosave04/dolibarr-utils-ts`.
 
@@ -25,7 +25,7 @@ Ce document recense **tous les modules REST API** exposés par Dolibarr v22.0.4 
 | **login** | `api_login.class.php` | ✅ | N/A | ✅ | Authentification par credentials |
 | **status** | `api_status.class.php` | ✅ | N/A | ✅ | Ping / état du serveur |
 | **documents** | `api_documents.class.php` | ✅ | ⚠️ | ✅ | Download, upload, list, build, delete |
-| **setup** | `api_setup.class.php` | ✅ | ⚠️ | ✅ | Dictionnaires (pays, états, devises, etc.) |
+| **setup** | `api_setup.class.php` | ✅ | ⚠️ | ✅ | Dictionnaires, régions, incoterms, extrafields, confs, action triggers |
 | **access** | `api_access.class.php` | 🔒 | 🔒 | 🔒 | Contrôle d'accès interne — pas d'intérêt pour wrapper |
 | **objectlinks** | `api_objectlinks.class.php` | ✅ | ✅ | ✅ | Nouveau v22 — Liaison entre objets |
 
@@ -116,7 +116,9 @@ Ces modules existent dans Dolibarr mais n'exposent pas d'API REST :
 | **Total modules API Dolibarr v22.0.4** | 44 (hors `access`) |
 | **Modules implémentés** | 41 (+ memberstypes couvert par members) |
 | **Modules non implémentés** | 2 (webhook, zapier — optionnels) |
-| **Couverture actuelle** | **95%** |
+| **Couverture modules** | **95%** |
+| **Couverture endpoints** | **~100%** (audit complet Phase 5.1 — tous les endpoints PHP couverts) |
+| **Tests** | 521 tests, 44 suites |
 | **Objectif** | **100%** |
 
 ### Détail par priorité (modules non implémentés)

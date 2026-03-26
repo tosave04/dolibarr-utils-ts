@@ -26,6 +26,9 @@ export function orders(this: DolibarrApi): ReturnType<typeof ordersTypes> {
 
 	const getLines = (id: number, init?: RequestInit) => this.get<Line[]>(`orders/${id}/lines`, undefined, init)
 
+	const getLine = (id: number, lineid: number, init?: RequestInit) =>
+		this.get<Line>(`orders/${id}/lines/${lineid}`, undefined, init)
+
 	const addLine = this.commonAddLine("orders")
 
 	const deleteLine = this.commonDeleteLine("orders")
@@ -37,7 +40,7 @@ export function orders(this: DolibarrApi): ReturnType<typeof ordersTypes> {
 	const setInvoiced = (id: number, init?: RequestInit) => this.post<Order>(`orders/${id}/setinvoiced`, undefined, init)
 
 	const setToDraft = (id: number, data?: { idwarehouse?: number }, init?: RequestInit) =>
-		this.post<Order>(`$orders/${id}/settodraft`, data, init)
+		this.post<Order>(`orders/${id}/settodraft`, data, init)
 
 	const getShipments = (id: number, init?: RequestInit) =>
 		this.get<Shipment[]>(`orders/${id}/shipment`, undefined, init)
@@ -66,6 +69,7 @@ export function orders(this: DolibarrApi): ReturnType<typeof ordersTypes> {
 		linkContact,
 		getContacts,
 		getLines,
+		getLine,
 		addLine,
 		deleteLine,
 		updateLine,
@@ -219,6 +223,14 @@ export declare function ordersTypes(this: DolibarrApi): {
 	 * @return	Promise<Line[]>
 	 */
 	getLines: (id: number, init?: RequestInit) => Promise<Line[]>
+
+	/**
+	 * Get a line of a given order
+	 * @param	number	id		Id of order
+	 * @param	number	lineid	Id of line
+	 * @return	Promise<Line>
+	 */
+	getLine: (id: number, lineid: number, init?: RequestInit) => Promise<Line>
 
 	/**
 	 * Add a line to given order

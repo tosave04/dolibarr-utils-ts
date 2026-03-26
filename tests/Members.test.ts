@@ -52,6 +52,11 @@ describe("Members", () => {
 		expect(response).toEqual({ data: "test" })
 	})
 
+	it("should get a member by thirdparty accounts", async () => {
+		const response = await api.members.getByThirdpartyAccounts("website", "ACC123")
+		expect(response).toEqual({ data: "test" })
+	})
+
 	it("should get subscriptions", async () => {
 		const response = await api.members.getSubscriptions(1)
 		expect(response).toEqual({ data: "test" })

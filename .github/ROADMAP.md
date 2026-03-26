@@ -1,7 +1,7 @@
 # 🗺️ ROADMAP — Couverture 100% API REST Dolibarr v22.0.4
 
 > **Objectif** : Implémenter tous les modules de l'API REST Dolibarr v22.0.4 avec schémas Zod, méthodes typées et tests.
-> **État actuel** : 41/44 modules (95%)
+> **État actuel** : 41/44 modules (95%) — 521 tests, 44 suites, couverture endpoints ~100%
 > **Référence** : [REST_API_LIST.md](./REST_API_LIST.md)
 
 ---
@@ -99,12 +99,27 @@
 
 | # | Tâche | Description | Statut |
 |---|---|---|---|
-| 5.1 | **Audit des endpoints existants** | Vérifier que chaque module implémenté couvre tous les endpoints disponibles dans v22.0.4 (nouveaux endpoints ajoutés depuis v17.0.2) | ⬜ À faire |
+| 5.1 | **Audit des endpoints existants** | Vérifier que chaque module implémenté couvre tous les endpoints disponibles dans v22.0.4. Audit complet (41 modules comparés au source PHP) + implémentation de 31 endpoints manquants sur 7 modules. | ✅ Done |
 | 5.2 | **Enrichissement des schémas Zod** | Passer en revue les schémas existants pour ajouter les propriétés manquantes découvertes via l'API v22.0.4 | ⬜ À faire |
 | 5.3 | **Documentation JSDoc** | Compléter les JSDoc des fonctions `declare` pour tous les modules | ⬜ À faire |
 | 5.4 | **Tests de couverture** | Vérifier que chaque méthode publique a au moins 1 test | ⬜ À faire |
 | 5.5 | **Mise à jour du README** | Documenter les nouveaux modules et la compatibilité v22.0.4 | ⬜ À faire |
 | 5.6 | **Bump version** | Passer en version majeure (v2.0.0) pour marquer la compatibilité v22.0.4 | ⬜ À faire |
+
+### Livrables Phase 5.1 — Audit + Implémentation
+
+- [x] Audit complet des 41 modules TS vs source PHP Dolibarr v22.0.4
+- [x] 33 modules confirmés complets (aucun endpoint manquant)
+- [x] 31 endpoints ajoutés sur 7 modules :
+  - `orders` : `getLine` + correction bug typo `$orders`
+  - `invoices` : `createFromContract`
+  - `members` : `getByThirdpartyAccounts`
+  - `bankaccounts` : `getLineLinks`, `updateLine`, `deleteLine`, `getBalance`
+  - `users` : `setPassword`, `getNotifications`, `createNotification`, `createNotificationByCode`, `deleteNotification`, `updateNotification`
+  - `thirdparties` : `addRepresentative`, `deleteRepresentative`, `getNotifications`, `createNotification`, `createNotificationByCode`, `deleteNotification`, `updateNotification`, `getByAccounts`
+  - `setup` : `actionTriggersList`, `regionsList`, `getRegion`, `getRegionByCode`, `getConfs`, `incotermsList`, `deleteExtrafield`, `getExtrafield`, `createExtrafield`, `updateExtrafield`
+- [x] 31 tests ajoutés (521 total)
+- [x] `yarn test && yarn build && yarn test-dist` ✅
 
 ---
 
@@ -161,6 +176,7 @@ yarn test && yarn build && yarn test-dist
 | **Phase 2 ✅** (+6) | **30** | **68%** |
 | **Phase 3 ✅** (+12) | **42** | **95%** |
 | Phase 4 (+2) | 44 | 100% |
+| **Phase 5.1 ✅** | 42 | **95% modules, ~100% endpoints** |
 
 ---
 

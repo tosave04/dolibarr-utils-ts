@@ -62,6 +62,11 @@ describe("Dolibarr Orders", () => {
 		expect(response).toEqual({ data: "test" })
 	})
 
+	it("should get a specific line of an order", async () => {
+		const response = await api.orders.getLine(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
 	it("should add a line to an order", async () => {
 		const response = await api.orders.addLine(1, { partialData: "test" })
 		expect(response).toEqual({ data: "test" })

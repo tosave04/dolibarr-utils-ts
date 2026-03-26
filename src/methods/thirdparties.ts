@@ -121,6 +121,30 @@ export function thirdparties(this: DolibarrApi): ReturnType<typeof thirdpartiesT
 
 	const getByEmail = this.commonGetByEmail<{}, Thirdparty>("thirdparties")
 
+	const addRepresentative = (id: number, representative_id: number, init?: RequestInit) =>
+		this.post<number>(`thirdparties/${id}/representative/${representative_id}`, undefined, init)
+
+	const deleteRepresentative = (id: number, representative_id: number, init?: RequestInit) =>
+		this.delete<{ success: { code: number; message: string } }>(`thirdparties/${id}/representative/${representative_id}`, undefined, init)
+
+	const getNotifications = (id: number, init?: RequestInit) =>
+		this.get<unknown[]>(`thirdparties/${id}/notifications`, undefined, init)
+
+	const createNotification = (id: number, data: Record<string, unknown>, init?: RequestInit) =>
+		this.post<number>(`thirdparties/${id}/notifications`, data, init)
+
+	const createNotificationByCode = (id: number, code: string, init?: RequestInit) =>
+		this.post<number>(`thirdparties/${id}/notificationsbycode/${code}`, undefined, init)
+
+	const deleteNotification = (id: number, notification_id: number, init?: RequestInit) =>
+		this.delete<{ success: { code: number; message: string } }>(`thirdparties/${id}/notifications/${notification_id}`, undefined, init)
+
+	const updateNotification = (id: number, notification_id: number, data: Record<string, unknown>, init?: RequestInit) =>
+		this.put<unknown>(`thirdparties/${id}/notifications/${notification_id}`, data, init)
+
+	const getByAccounts = (site: string, key_account: string, init?: RequestInit) =>
+		this.get<Thirdparty>(`thirdparties/accounts/${site}/${key_account}`, undefined, init)
+
 	return {
 		list,
 		create,
@@ -155,6 +179,14 @@ export function thirdparties(this: DolibarrApi): ReturnType<typeof thirdpartiesT
 		linkSupplierCategory,
 		getByBarcode,
 		getByEmail,
+		addRepresentative,
+		deleteRepresentative,
+		getNotifications,
+		createNotification,
+		createNotificationByCode,
+		deleteNotification,
+		updateNotification,
+		getByAccounts,
 	}
 }
 
@@ -530,4 +562,68 @@ export declare function thirdpartiesTypes(this: DolibarrApi): {
 	 * @return	Promise<Thirdparty>		Cleaned Societe object
 	 */
 	getByEmail: (email: string, parameters?: {} | undefined, init?: RequestInit) => Promise<Thirdparty>
+
+	/**
+	 * Add a sales representative to a thirdparty
+	 * @param	number	id					Thirdparty ID
+	 * @param	number	representative_id	Representative (user) ID
+	 * @return	Promise<number>
+	 */
+	addRepresentative: (id: number, representative_id: number, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Delete a sales representative from a thirdparty
+	 * @param	number	id					Thirdparty ID
+	 * @param	number	representative_id	Representative (user) ID
+	 * @return	Promise<{ success: { code: number; message: string } }>
+	 */
+	deleteRepresentative: (id: number, representative_id: number, init?: RequestInit) => Promise<{ success: { code: number; message: string } }>
+
+	/**
+	 * Get notifications of a thirdparty
+	 * @param	number	id		Thirdparty ID
+	 * @return	Promise<unknown[]>	Array of notification objects
+	 */
+	getNotifications: (id: number, init?: RequestInit) => Promise<unknown[]>
+
+	/**
+	 * Create a notification for a thirdparty
+	 * @param	number					id		Thirdparty ID
+	 * @param	Record<string, unknown>	data	Notification data
+	 * @return	Promise<number>					ID of notification
+	 */
+	createNotification: (id: number, data: Record<string, unknown>, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Create a notification by trigger code for a thirdparty
+	 * @param	number	id		Thirdparty ID
+	 * @param	string	code	Trigger code
+	 * @return	Promise<number>	ID of notification
+	 */
+	createNotificationByCode: (id: number, code: string, init?: RequestInit) => Promise<number>
+
+	/**
+	 * Delete a notification of a thirdparty
+	 * @param	number	id					Thirdparty ID
+	 * @param	number	notification_id		Notification ID
+	 * @return	Promise<{ success: { code: number; message: string } }>
+	 */
+	deleteNotification: (id: number, notification_id: number, init?: RequestInit) => Promise<{ success: { code: number; message: string } }>
+
+	/**
+	 * Update a notification of a thirdparty
+	 * @param	number					id					Thirdparty ID
+	 * @param	number					notification_id		Notification ID
+	 * @param	Record<string, unknown>	data				Notification data
+	 * @return	Promise<unknown>
+	 */
+	updateNotification: (id: number, notification_id: number, data: Record<string, unknown>, init?: RequestInit) => Promise<unknown>
+
+	/**
+	 * Get properties of a thirdparty object by account site and key
+	 * @param	string			site		Site key
+	 * @param	string			key_account	Account key
+	 * @return	Promise<Thirdparty>			Thirdparty object
+	 */
+	getByAccounts: (site: string, key_account: string, init?: RequestInit) => Promise<Thirdparty>
 }

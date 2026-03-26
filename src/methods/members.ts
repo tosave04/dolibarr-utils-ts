@@ -22,6 +22,9 @@ export function members(this: DolibarrApi): ReturnType<typeof membersTypes> {
 	const getByThirdpartyBarcode = (barcode: string, init?: RequestInit) =>
 		this.get<Member>(`members/thirdparty/barcode/${barcode}`, undefined, init)
 
+	const getByThirdpartyAccounts = (site: string, key_account: string, init?: RequestInit) =>
+		this.get<Member>(`members/thirdparty/accounts/${site}/${key_account}`, undefined, init)
+
 	const getSubscriptions = (id: number, init?: RequestInit) =>
 		this.get<unknown[]>(`members/${id}/subscriptions`, undefined, init)
 
@@ -61,6 +64,7 @@ export function members(this: DolibarrApi): ReturnType<typeof membersTypes> {
 		getByThirdparty,
 		getByThirdpartyEmail,
 		getByThirdpartyBarcode,
+		getByThirdpartyAccounts,
 		getSubscriptions,
 		createSubscription,
 		getCategories,
@@ -164,6 +168,14 @@ export declare function membersTypes(this: DolibarrApi): {
 	 * @return	Promise<Member>			Member object
 	 */
 	getByThirdpartyBarcode: (barcode: string, init?: RequestInit) => Promise<Member>
+
+	/**
+	 * Get properties of a member object by linked thirdparty account
+	 * @param	string			site		Site key
+	 * @param	string			key_account	Account key
+	 * @return	Promise<Member>				Member object
+	 */
+	getByThirdpartyAccounts: (site: string, key_account: string, init?: RequestInit) => Promise<Member>
 
 	/**
 	 * List subscriptions of a member

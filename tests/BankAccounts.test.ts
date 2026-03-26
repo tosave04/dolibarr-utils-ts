@@ -52,6 +52,26 @@ describe("Dolibarr BankAccounts", () => {
 		expect(response).toEqual({ data: "test" })
 	})
 
+	it("should get links of a bank account line", async () => {
+		const response = await api.bankaccounts.getLineLinks(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should update a bank account line", async () => {
+		const response = await api.bankaccounts.updateLine(1, 1, { partialData: "test" })
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should delete a bank account line", async () => {
+		const response = await api.bankaccounts.deleteLine(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get balance of a bank account", async () => {
+		const response = await api.bankaccounts.getBalance(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
 	it("should transfer a line to a bank account", async () => {
 		const response = await api.bankaccounts.transfert({
 			bankaccount_from_id: 1,

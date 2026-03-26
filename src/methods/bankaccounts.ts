@@ -41,6 +41,18 @@ export function bankaccounts(this: DolibarrApi): ReturnType<typeof bankaccountsT
 		init?: RequestInit
 	) => this.post<number>(`bankaccounts/${id}/lines/${line_id}/links`, data, init)
 
+	const getLineLinks = (id: number, line_id: number, init?: RequestInit) =>
+		this.get<unknown[]>(`bankaccounts/${id}/lines/${line_id}/links`, undefined, init)
+
+	const updateLine = (id: number, line_id: number, data: Partial<BankAccountLine>, init?: RequestInit) =>
+		this.put<BankAccountLine>(`bankaccounts/${id}/lines/${line_id}`, data, init)
+
+	const deleteLine = (id: number, line_id: number, init?: RequestInit) =>
+		this.delete<{ success: { code: number; message: string } }>(`bankaccounts/${id}/lines/${line_id}`, undefined, init)
+
+	const getBalance = (id: number, init?: RequestInit) =>
+		this.get<number>(`bankaccounts/${id}/balance`, undefined, init)
+
 	const transfert = (
 		data: {
 			bankaccount_from_id: number
@@ -67,6 +79,10 @@ export function bankaccounts(this: DolibarrApi): ReturnType<typeof bankaccountsT
 		getLines,
 		addLine,
 		linkLine,
+		getLineLinks,
+		updateLine,
+		deleteLine,
+		getBalance,
 		transfert,
 	}
 }
@@ -187,6 +203,38 @@ export declare function bankaccountsTypes(this: DolibarrApi): {
 		},
 		init?: RequestInit
 	) => Promise<number>
+
+	/**
+	 * Get links of an account line
+	 * @param	number	id			ID of account
+	 * @param	number	line_id		ID of account line
+	 * @return	Promise<unknown[]>	Array of link objects
+	 */
+	getLineLinks: (id: number, line_id: number, init?: RequestInit) => Promise<unknown[]>
+
+	/**
+	 * Update an account line
+	 * @param	number					id			ID of account
+	 * @param	number					line_id		ID of account line
+	 * @param	Partial<BankAccountLine>	data		Data
+	 * @return	Promise<BankAccountLine>
+	 */
+	updateLine: (id: number, line_id: number, data: Partial<BankAccountLine>, init?: RequestInit) => Promise<BankAccountLine>
+
+	/**
+	 * Delete an account line
+	 * @param	number	id			ID of account
+	 * @param	number	line_id		ID of account line
+	 * @return	Promise<{ success: { code: number; message: string } }>
+	 */
+	deleteLine: (id: number, line_id: number, init?: RequestInit) => Promise<{ success: { code: number; message: string } }>
+
+	/**
+	 * Get balance of an account
+	 * @param	number	id		ID of account
+	 * @return	Promise<number>	Balance
+	 */
+	getBalance: (id: number, init?: RequestInit) => Promise<number>
 
 	/**
 	 * Create an internal wire transfer between two bank accounts

@@ -81,6 +81,9 @@ export function invoices(this: DolibarrApi): ReturnType<typeof invoicesTypes> {
 	const createFromOrder = (orderid: number, init?: RequestInit) =>
 		this.post<Invoice>(`invoices/createfromorder/${orderid}`, undefined, init)
 
+	const createFromContract = (contractid: number, init?: RequestInit) =>
+		this.post<Invoice>(`invoices/createfromcontract/${contractid}`, undefined, init)
+
 	const updatePayment = (id: number, num_payment?: string, init?: RequestInit) =>
 		this.put<{ success: { code: 200; message: "Payment updated" } }>(`invoices/payments/${id}`, { num_payment }, init)
 
@@ -132,6 +135,7 @@ export function invoices(this: DolibarrApi): ReturnType<typeof invoicesTypes> {
 		addDiscount,
 		validate,
 		createFromOrder,
+		createFromContract,
 		updatePayment,
 		addDistributedPayment,
 		getByRefExt,
@@ -424,6 +428,13 @@ export declare function invoicesTypes(this: DolibarrApi): {
 	 * @return	Promise<Invoice>	Invoice object
 	 */
 	createFromOrder: (orderid: number, init?: RequestInit) => Promise<Invoice>
+
+	/**
+	 * Create an invoice using an existing contract.
+	 * @param	number	contractid	Id of the contract
+	 * @return	Promise<Invoice>	Invoice object
+	 */
+	createFromContract: (contractid: number, init?: RequestInit) => Promise<Invoice>
 
 	/**
 	 * Update a payment

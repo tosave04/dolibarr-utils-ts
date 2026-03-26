@@ -71,4 +71,34 @@ describe("Dolibarr Users", () => {
 		const response = await api.users.getByLogin("test")
 		expect(response).toEqual({ data: "test" })
 	})
+
+	it("should set password for a user", async () => {
+		const response = await api.users.setPassword(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get notifications for a user", async () => {
+		const response = await api.users.getNotifications(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should create a notification for a user", async () => {
+		const response = await api.users.createNotification(1, { actionid: 1 })
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should create a notification by code for a user", async () => {
+		const response = await api.users.createNotificationByCode(1, "ORDER_VALIDATE")
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should delete a notification for a user", async () => {
+		const response = await api.users.deleteNotification(1, 1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should update a notification for a user", async () => {
+		const response = await api.users.updateNotification(1, 1, { actionid: 2 })
+		expect(response).toEqual({ data: "test" })
+	})
 })

@@ -176,4 +176,54 @@ describe("Dolibarr Setup", () => {
 		const response = await api.setup.enabledModulesList()
 		expect(response).toEqual({ data: "test" })
 	})
+
+	it("should list action triggers", async () => {
+		const response = await api.setup.actionTriggersList()
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should list regions", async () => {
+		const response = await api.setup.regionsList()
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get a region by id", async () => {
+		const response = await api.setup.getRegion(1)
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get a region by code", async () => {
+		const response = await api.setup.getRegionByCode("FR")
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get configuration values", async () => {
+		const response = await api.setup.getConfs()
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should list incoterms", async () => {
+		const response = await api.setup.incotermsList()
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should delete an extrafield", async () => {
+		const response = await api.setup.deleteExtrafield("thirdparty", "test_field")
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should get an extrafield", async () => {
+		const response = await api.setup.getExtrafield("thirdparty", "test_field")
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should create an extrafield", async () => {
+		const response = await api.setup.createExtrafield("thirdparty", "test_field", { label: "Test" })
+		expect(response).toEqual({ data: "test" })
+	})
+
+	it("should update an extrafield", async () => {
+		const response = await api.setup.updateExtrafield("thirdparty", "test_field", { label: "Updated" })
+		expect(response).toEqual({ data: "test" })
+	})
 })
