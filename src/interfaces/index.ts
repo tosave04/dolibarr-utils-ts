@@ -1,4 +1,5 @@
 // Exporting Dolibarr methods
+export * from "./CommonObject.interfaces"
 export * from "./AgendaEvent.interface"
 export * from "./Bom.interfaces"
 export * from "./BankAccount.interfaces"

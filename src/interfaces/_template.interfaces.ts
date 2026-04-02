@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod/v4"
 
 // Define a schema using Zod (replace __NAME__ with the name of the interface)
 export const __NAME__Schema = z

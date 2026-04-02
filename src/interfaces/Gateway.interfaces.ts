@@ -1,6 +1,25 @@
-import { z } from "zod"
+import { z } from "zod/v4"
 
-// TODO: create interface for Gateway
-export const GatewaySchema = z.object({}).partial().catchall(z.any())
+/**
+ * Schema for payment gateway account (SocieteAccount).
+ * Endpoint: GET /thirdparties/{id}/gateways
+ */
+export const GatewaySchema = z
+	.object({
+		/** @type int — Account ID */
+		id: z.number().nullable(),
+		/** @type int — Thirdparty ID */
+		fk_soc: z.number().nullable(),
+		/** @type string — Key account identifier (e.g. Stripe customer ID) */
+		key_account: z.string().nullable(),
+		/** @type string — Site/platform key (e.g. "stripe") */
+		site: z.string().nullable(),
+		/** @type string — Creation date */
+		date_creation: z.string().nullable(),
+		/** @type string — Last modification timestamp */
+		tms: z.string().nullable(),
+	})
+	.partial()
+	.catchall(z.any())
 
 export interface Gateway extends z.infer<typeof GatewaySchema> {}

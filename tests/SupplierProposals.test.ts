@@ -23,7 +23,7 @@ describe("Supplier Proposals", () => {
 	})
 
 	it("should create a supplier proposal", async () => {
-		const response = await api.supplierproposals.create({ socid: "1" })
+		const response = await api.supplierproposals.create({ socid: 1 })
 		expect(response).toEqual({ data: "test" })
 	})
 
@@ -38,7 +38,7 @@ describe("Supplier Proposals", () => {
 	})
 
 	it("should update a supplier proposal", async () => {
-		const response = await api.supplierproposals.update(1, { socid: "2" })
+		const response = await api.supplierproposals.update(1, { socid: 2 })
 		expect(response).toEqual({ data: "test" })
 	})
 })

@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod/v4"
 
 import { ContactSchema } from "../Contact.interfaces"
 import { InvoiceSchema } from "../Invoice.interfaces"

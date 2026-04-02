@@ -1,14 +1,30 @@
 import { z } from "zod/v4"
 
+/**
+ * Zod schema for the Dolibarr ObjectLink object.
+ *
+ * Standalone schema (does NOT extend CommonObjectSchema) because
+ * `_cleanObjectDatas()` in `api_objectlinks.class.php` removes virtually
+ * ALL CommonObject fields, keeping only: id, fk_source, sourcetype,
+ * fk_target, targettype, relationtype.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0/htdocs/core/class/objectlink.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0/htdocs/api/class/api_objectlinks.class.php
+ */
 export const ObjectLinkSchema = z
 	.object({
-		id: z.any(),
-		fk_source: z.any(),
-		sourcetype: z.any(),
-		fk_target: z.any(),
-		targettype: z.any(),
-		relationtype: z.any(),
-		date_creation: z.any(),
+		/** @type int — Object link ID (rowid) */
+		id: z.number().nullable(),
+		/** @type int — Source object ID (foreign key) */
+		fk_source: z.number().nullable(),
+		/** @type string — Source object type (e.g. 'propal', 'commande', 'facture') */
+		sourcetype: z.string().nullable(),
+		/** @type int — Target object ID (foreign key) */
+		fk_target: z.number().nullable(),
+		/** @type string — Target object type (e.g. 'commande', 'facture', 'subscription') */
+		targettype: z.string().nullable(),
+		/** @type string|null — Relation type (usually null, but available in DB) */
+		relationtype: z.string().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

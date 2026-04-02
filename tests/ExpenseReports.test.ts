@@ -23,7 +23,7 @@ describe("Expense Reports", () => {
 	})
 
 	it("should create an expense report", async () => {
-		const response = await api.expensereports.create({ fk_user_author: "1" })
+		const response = await api.expensereports.create({ fk_user_author: 1 })
 		expect(response).toEqual({ data: "test" })
 	})
 

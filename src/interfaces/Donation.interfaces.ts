@@ -1,71 +1,69 @@
-import { z } from "zod"
-import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-export const DonationSchema = z
-	.object({
-		id: z.any(),
-		entity: z.any(),
-		ref: z.any(),
-		ref_ext: z.any(),
-		date: z.any(),
-		dateh: z.any(),
-		datef: z.any(),
-		amount: z.any(),
-		socid: z.any(),
-		fk_soc: z.any(),
-		fk_project: z.any(),
-		fk_projet: z.any(),
-		statut: z.any(),
-		status: z.any(),
-		public: z.any(),
-		fk_payment: z.any(),
-		paid: z.any(),
-		firstname: z.any(),
-		lastname: z.any(),
-		societe: z.any(),
-		address: z.any(),
-		zip: z.any(),
-		town: z.any(),
-		country_id: z.any(),
-		country_code: z.any(),
-		state_id: z.any(),
-		region_id: z.any(),
-		email: z.any(),
-		phone: z.any(),
-		phone_mobile: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		fk_user_author: z.any(),
-		fk_user_modif: z.any(),
-		fk_user_valid: z.any(),
-		datec: z.any(),
-		date_creation: z.any(),
-		tms: z.any(),
-		date_modification: z.any(),
-		modelpdf: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		validateFieldsErrors: z.array(z.any()),
-		import_key: z.any(),
-		array_options: z.any(),
-		array_languages: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: LinkedObjectsIdsSchema.or(z.null()).or(z.any()),
-		linkedObjectsFullLoaded: z.any(),
-		canvas: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		mode_reglement_id: z.any(),
-		mode_reglement_code: z.any(),
-		cond_reglement_id: z.any(),
-		cond_reglement_code: z.any(),
-		deposit_percent: z.any(),
-		module_source: z.any(),
-		pos_source: z.any(),
+/**
+ * Schema for Dolibarr Donation objects (Don class).
+ *
+ * Extends CommonObjectSchema with Donation-specific fields from
+ * `htdocs/don/class/don.class.php` (Dolibarr v22.0.4).
+ *
+ * Fields removed by `Donations._cleanObjectDatas()` in `api_donations.class.php`:
+ * parent cleanup + unset note, address, barcode_type, barcode_type_code,
+ * barcode_type_label, barcode_type_coder.
+ * None of these additional removals are in CommonObjectSchema, so no .omit() needed.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/don/class/don.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/don/class/api_donations.class.php
+ */
+export const DonationSchema = CommonObjectSchema
+	.extend({
+		// ── Donation info ──
+		/** @type int|string — Donation date (datedon from llx_don) */
+		date: numstr.nullable(),
+		/** @type int|string — Creation date timestamp */
+		datec: numstr.nullable(),
+		/** @type int|string — Last modification date timestamp */
+		datem: numstr.nullable(),
+		/** @type int|string — Validation date timestamp */
+		date_valid: numstr.nullable(),
+		/** @type float — Donation amount */
+		amount: numstr.nullable(),
+		/** @type int<0,1> — Public donation flag (0=private, 1=public) */
+		public: numstr.nullable(),
+		/** @type int — Paid flag (0=not paid, 1=paid) */
+		paid: numstr.nullable(),
+
+		// ── Donor info ──
+		/** @type string — Donor company/organization name */
+		societe: z.string().nullable(),
+		/** @type string — Donor postal code */
+		zip: z.string().nullable(),
+		/** @type string — Donor city */
+		town: z.string().nullable(),
+		/** @type string — Donor email */
+		email: z.string().nullable(),
+		/** @type string — Donor phone number */
+		phone: z.string().nullable(),
+		/** @type string — Donor mobile phone number */
+		phone_mobile: z.string().nullable(),
+
+		// ── Third-party link ──
+		/** @type int — Thirdparty ID */
+		socid: z.number().nullable(),
+
+		// ── Payment ──
+		/** @type int — Payment type ID (fk_typepayment) */
+		fk_typepayment: z.number().nullable(),
+		/** @type int — Payment mode ID (default 0) */
+		modepaymentid: numstr.nullable(),
+		/** @type int — Payment mode ID (from fk_payment column) */
+		mode_reglement_id: z.number().nullable(),
+		/** @type string — Payment mode code (from JOIN c_paiement) */
+		mode_reglement_code: z.string().nullable(),
+		/** @type string — Payment mode label (from JOIN c_paiement) */
+		mode_reglement: z.string().nullable(),
+		/** @type string — Payment reference (cheque number, bank transfer ref) */
+		num_payment: z.string().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

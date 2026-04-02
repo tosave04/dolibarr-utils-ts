@@ -1,122 +1,184 @@
-import { z } from "zod"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-// Sous-objet userassigned
-const UserAssignedSchema = z.record(
-	z.string(),
-	z
-		.object({
-			id: z.string(),
-			mandatory: z.string(),
-			answer_status: z.string(),
-			transparency: z.string(),
-		})
-		.partial()
-		.catchall(z.any()),
-)
-
-export const AgendaEventSchema = z
+/**
+ * Sub-schema for user/contact entries in userassigned / socpeopleassigned.
+ *
+ * @see ActionComm::fetchResources() in actioncomm.class.php
+ */
+const AssignedEntrySchema = z
 	.object({
-		id: z.string(),
-		ref: z.string(),
-		type_id: z.string(),
-		type: z.string(),
-		type_code: z.string(),
-		type_label: z.unknown().nullable(),
-		type_color: z.unknown().nullable(),
-		type_picto: z.unknown().nullable(),
-		code: z.string(),
-		label: z.string(),
-		datec: z.number(),
-		duree: z.unknown().nullable(),
-		datem: z.number(),
-		authorid: z.string(),
-		usermodid: z.string(),
-		datep: z.number(),
-		datef: z.unknown().nullable(),
-		date_start_in_calendar: z.unknown().nullable(),
-		date_end_in_calendar: z.unknown().nullable(),
-		datep2: z.unknown().nullable(),
-		durationp: z.number(),
-		fulldayevent: z.string(),
-		ponctuel: z.unknown().nullable(),
-		percentage: z.string(),
-		location: z.string(),
-		transparency: z.string(),
-		priority: z.string(),
-		userassigned: UserAssignedSchema,
-		userownerid: z.string(),
-		socpeopleassigned: z.array(z.unknown()),
-		otherassigned: z.array(z.unknown()),
-		reminders: z.array(z.unknown()),
-		socid: z.unknown().nullable(),
-		elementid: z.unknown().nullable(),
-		elementtype: z.unknown().nullable(),
-		fk_bookcal_calendar: z.unknown().nullable(),
-		icalname: z.unknown().nullable(),
-		icalcolor: z.unknown().nullable(),
-		extraparams: z.unknown().nullable(),
-		email_msgid: z.unknown().nullable(),
-		email_from: z.unknown().nullable(),
-		email_sender: z.unknown().nullable(),
-		email_to: z.unknown().nullable(),
-		email_tocc: z.unknown().nullable(),
-		email_tobcc: z.unknown().nullable(),
-		email_subject: z.unknown().nullable(),
-		errors_to: z.unknown().nullable(),
-		num_vote: z.unknown().nullable(),
-		event_paid: z.string(),
-		status: z.string(),
-		ip: z.unknown().nullable(),
-		recurid: z.unknown().nullable(),
-		recurrule: z.unknown().nullable(),
-		recurdateend: z.unknown().nullable(),
-		calling_duration: z.unknown().nullable(),
-		module: z.unknown().nullable(),
-		entity: z.string(),
-		import_key: z.unknown().nullable(),
-		array_options: z.array(z.unknown()),
-		array_languages: z.array(z.unknown()).nullable(),
-		contacts_ids: z.unknown().nullable(),
-		linkedObjectsIds: z.unknown().nullable(),
-		fk_project: z.unknown().nullable(),
-		origin_type: z.unknown().nullable(),
-		shipping_method: z.unknown().nullable(),
-		fk_multicurrency: z.unknown().nullable(),
-		multicurrency_code: z.unknown().nullable(),
-		multicurrency_tx: z.unknown().nullable(),
-		multicurrency_total_ht: z.unknown().nullable(),
-		multicurrency_total_tva: z.unknown().nullable(),
-		multicurrency_total_ttc: z.unknown().nullable(),
-		multicurrency_total_localtax1: z.unknown().nullable(),
-		multicurrency_total_localtax2: z.unknown().nullable(),
-		last_main_doc: z.unknown().nullable(),
-		note_public: z.unknown().nullable(),
-		note_private: z.unknown().nullable(),
-		actiontypecode: z.unknown().nullable(),
-		date_creation: z.unknown().nullable(),
-		date_validation: z.unknown().nullable(),
-		date_modification: z.unknown().nullable(),
-		tms: z.unknown().nullable(),
-		date_cloture: z.unknown().nullable(),
-		user_author: z.unknown().nullable(),
-		user_creation: z.unknown().nullable(),
-		user_creation_id: z.unknown().nullable(),
-		user_valid: z.unknown().nullable(),
-		user_validation: z.unknown().nullable(),
-		user_validation_id: z.unknown().nullable(),
-		user_closing_id: z.unknown().nullable(),
-		user_modification: z.unknown().nullable(),
-		user_modification_id: z.unknown().nullable(),
-		fk_user_creat: z.unknown().nullable(),
-		fk_user_modif: z.unknown().nullable(),
-		specimen: z.number(),
-		product: z.unknown().nullable(),
-		cond_reglement_supplier_id: z.unknown().nullable(),
-		deposit_percent: z.unknown().nullable(),
-		retained_warranty_fk_cond_reglement: z.unknown().nullable(),
-		warehouse_id: z.unknown().nullable(),
+		/** @type int — User or contact ID */
+		id: numstr,
+		/** @type int<0,1> — Mandatory flag */
+		mandatory: numstr,
+		/** @type int — Answer status */
+		answer_status: numstr,
+		/** @type int<0,1> — Transparency (0=available, 1=busy) */
+		transparency: numstr,
 	})
-	.partial() // toutes les clés deviennent facultatives (undefined autorisé)
-	.catchall(z.any()) // tolère tous les champs supplémentaires
+	.partial()
+	.catchall(z.any())
+
+/**
+ * Schema for Dolibarr Agenda Event objects (ActionComm).
+ *
+ * Extends CommonObjectSchema with ActionComm-specific fields from
+ * `htdocs/comm/action/class/actioncomm.class.php` (Dolibarr v22.0.4).
+ *
+ * Fields removed by `AgendaEvents._cleanObjectDatas()` in `api_agendaevents.class.php`
+ * are omitted from CommonObjectSchema before extending.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/comm/action/class/actioncomm.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/comm/action/class/api_agendaevents.class.php
+ */
+export const AgendaEventSchema = CommonObjectSchema.omit({
+	// Removed by AgendaEvents._cleanObjectDatas()
+	ref_ext: true,
+	statut: true,
+	contact_id: true,
+	origin_id: true,
+	country_id: true,
+	country_code: true,
+	state_id: true,
+	canvas: true,
+	total_ht: true,
+	total_tva: true,
+	total_localtax1: true,
+	total_localtax2: true,
+	total_ttc: true,
+	fk_account: true,
+	name: true,
+	lastname: true,
+	firstname: true,
+	civility_id: true,
+})
+	.extend({
+		// ── Event type (from llx_c_actioncomm) ──
+		/** @type int — Action type ID (fk_action) */
+		type_id: numstr.nullable(),
+		/** @type string — Calendar type ('system', 'systemauto', 'module', ...) */
+		type: z.string().nullable(),
+		/** @type string — Action type code (e.g. 'AC_OTH_AUTO') */
+		type_code: z.string().nullable(),
+		/** @type string — Action type label */
+		type_label: z.string().nullable(),
+		/** @type string — Action type color (hex) */
+		type_color: z.string().nullable(),
+		/** @type string — Action type picto */
+		type_picto: z.string().nullable(),
+		/** @type string — Free code to identify action (e.g. AC_TRIGGERNAME) */
+		code: z.string().nullable(),
+
+		// ── Event info ──
+		/** @type string — Event label */
+		label: z.string().nullable(),
+		/** @type string — Event location */
+		location: z.string().nullable(),
+		/** @type int — Transparency (0=available, 1=busy, 2=busy-refused) */
+		transparency: numstr.nullable(),
+		/** @type int — Priority (0 by default) */
+		priority: numstr.nullable(),
+		/** @type int — 1=Full day event */
+		fulldayevent: numstr.nullable(),
+		/** @type int — Punctual flag */
+		ponctuel: numstr.nullable(),
+		/** @type int<-1,100> — Completion percentage */
+		percentage: numstr.nullable(),
+		/** @type int — If event is paid */
+		event_paid: numstr.nullable(),
+		/** @type string — IP address */
+		ip: z.string().nullable(),
+
+		// ── Dates ──
+		/** @type int — Creation date timestamp */
+		datec: numstr.nullable(),
+		/** @type int — Modification date timestamp */
+		datem: numstr.nullable(),
+		/** @type int — Start date timestamp */
+		datep: numstr.nullable(),
+		/** @type int — End date timestamp */
+		datef: numstr.nullable(),
+		/** @type int — End date alias (datep2) */
+		datep2: numstr.nullable(),
+		/** @type int — Start date adjusted for calendar view */
+		date_start_in_calendar: numstr.nullable(),
+		/** @type int — End date adjusted for calendar view */
+		date_end_in_calendar: numstr.nullable(),
+		/** @type int — Duration in seconds (deprecated, use datef - datep) */
+		durationp: z.number().nullable(),
+		/** @type int — Duration (duree) */
+		duree: numstr.nullable(),
+
+		// ── Users ──
+		/** @type int — Author user ID (fk_user_author) */
+		authorid: numstr.nullable(),
+		/** @type int — Modifier user ID (fk_user_mod) */
+		usermodid: numstr.nullable(),
+		/** @type int — Owner user ID (fk_user_action) */
+		userownerid: numstr.nullable(),
+		/** @type Record<userId, AssignedEntry> — Assigned users */
+		userassigned: z.record(z.string(), AssignedEntrySchema),
+		/** @type Record<contactId, AssignedEntry> — Assigned contacts */
+		socpeopleassigned: z.record(z.string(), AssignedEntrySchema),
+		/** @type int[] — Other assigned (non-user, non-contact) */
+		otherassigned: z.array(z.number()),
+		/** @type Array<ActionCommReminder> — Reminders (populated by loadReminders) */
+		reminders: z.array(z.record(z.string(), z.unknown())),
+
+		// ── Links ──
+		/** @type int — Thirdparty ID linked to action */
+		socid: z.number().nullable(),
+		/** @type int — Linked object ID (fk_element alias for API) */
+		elementid: numstr.nullable(),
+		/** @type string — Linked object type (e.g. 'invoice', 'order') */
+		elementtype: z.string().nullable(),
+		/** @type int — Calendar ID (bookcal module) */
+		fk_bookcal_calendar: z.number().nullable(),
+
+		// ── Calendar export ──
+		/** @type string — iCal calendar name */
+		icalname: z.string().nullable(),
+		/** @type string — iCal calendar color (hex) */
+		icalcolor: z.string().nullable(),
+		/** @type string — Extra parameters */
+		extraparams: z.string().nullable(),
+
+		// ── Email ──
+		/** @type string — Email message ID */
+		email_msgid: z.string().nullable(),
+		/** @type string — Email from */
+		email_from: z.string().nullable(),
+		/** @type string — Email sender */
+		email_sender: z.string().nullable(),
+		/** @type string — Email to */
+		email_to: z.string().nullable(),
+		/** @type string — Email CC */
+		email_tocc: z.string().nullable(),
+		/** @type string — Email BCC */
+		email_tobcc: z.string().nullable(),
+		/** @type string — Email subject */
+		email_subject: z.string().nullable(),
+		/** @type string — Errors-To header */
+		errors_to: z.string().nullable(),
+
+		// ── Voting / Recurrence ──
+		/** @type int — Number of votes */
+		num_vote: z.number().nullable(),
+		/** @type string — Recurrence ID (YYYYMMDDHHMMSS shared by series) */
+		recurid: z.string().nullable(),
+		/** @type string — Recurrence rule */
+		recurrule: z.string().nullable(),
+		/** @type int|string — Recurrence end date */
+		recurdateend: numstr.nullable(),
+		/** @type int — Phone call duration in seconds */
+		calling_duration: z.number().nullable(),
+
+		// ── Linked objects (populated by fetchObjectLinked in API) ──
+		/** @type Record<objectType, Record<id, id>> — Linked objects IDs */
+		linkedObjectsIds: z.record(z.string(), z.record(z.string(), numstr)).nullable(),
+	})
+	.partial()
+	.catchall(z.any())
 
 export interface AgendaEvent extends z.infer<typeof AgendaEventSchema> {}

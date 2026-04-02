@@ -1,143 +1,210 @@
-import { z } from "zod"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-export const ThirdpartySchema = z
-	.object({
-		entity: z.any(),
-		name: z.any(),
-		name_alias: z.any(),
-		address: z.any(),
-		zip: z.any(),
-		town: z.any(),
-		status: z.any(),
-		state_id: z.any(),
-		phone: z.any(),
-		fax: z.any(),
-		email: z.any(),
-		socialnetworks: z.array(z.any()),
-		url: z.any(),
-		barcode: z.any(),
-		idprof1: z.any(),
-		siren: z.any(),
-		idprof2: z.any(),
-		siret: z.any(),
-		idprof3: z.any(),
-		ape: z.any(),
-		idprof4: z.any(),
-		idprof5: z.any(),
-		idprof6: z.any(),
-		tva_assuj: z.any(),
-		tva_intra: z.any(),
-		localtax1_assuj: z.any(),
-		localtax1_value: z.any(),
-		localtax2_assuj: z.any(),
-		localtax2_value: z.any(),
-		managers: z.any(),
-		capital: z.any(),
-		typent_id: z.any(),
-		typent_code: z.any(),
-		effectif: z.any(),
-		effectif_id: z.any(),
-		forme_juridique_code: z.any(),
-		forme_juridique: z.any(),
-		remise_percent: z.any(),
-		remise_supplier_percent: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		deposit_percent: z.any(),
-		mode_reglement_supplier_id: z.any(),
-		cond_reglement_supplier_id: z.any(),
-		transport_mode_supplier_id: z.any(),
-		fk_prospectlevel: z.any(),
-		date_modification: z.any(),
-		user_modification: z.any(),
-		date_creation: z.any(),
-		user_creation: z.any(),
-		client: z.any(),
-		prospect: z.any(),
-		fournisseur: z.any(),
-		code_client: z.any(),
-		code_fournisseur: z.any(),
-		code_compta_client: z.any(),
-		code_compta: z.any(),
-		accountancy_code_customer: z.any(),
-		code_compta_fournisseur: z.any(),
-		accountancy_code_supplier: z.any(),
-		code_compta_product: z.any(),
-		note_private: z.any(),
-		note_public: z.any(),
-		stcomm_id: z.any(),
-		stcomm_picto: z.any(),
-		status_prospect_label: z.any(),
-		price_level: z.any(),
-		outstanding_limit: z.any(),
-		order_min_amount: z.any(),
-		supplier_order_min_amount: z.any(),
-		parent: z.any(),
-		default_lang: z.any(),
-		ref: z.any(),
-		ref_ext: z.any(),
-		import_key: z.any(),
-		webservices_url: z.any(),
-		webservices_key: z.any(),
-		logo: z.any(),
-		logo_small: z.any(),
-		logo_mini: z.any(),
-		logo_squarred: z.any(),
-		logo_squarred_small: z.any(),
-		logo_squarred_mini: z.any(),
-		accountancy_code_sell: z.any(),
-		accountancy_code_buy: z.any(),
-		fk_multicurrency: z.any(),
-		fk_warehouse: z.any(),
-		multicurrency_code: z.any(),
-		partnerships: z.array(z.any()),
-		bank_account: z.any(),
-		id: z.any(),
-		validateFieldsErrors: z.array(z.any()),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: z.any(),
-		linkedObjectsFullLoaded: z.array(z.any()),
-		canvas: z.any(),
-		fk_project: z.any(),
-		fk_projet: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		statut: z.any(),
-		country_id: z.any(),
-		country_code: z.any(),
-		region_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		shipping_method_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		fk_account: z.any(),
-		lastname: z.any(),
-		firstname: z.any(),
-		civility_id: z.any(),
-		date_validation: z.any(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.any(),
-		fk_incoterms: z.any(),
-		label_incoterms: z.any(),
-		location_incoterms: z.any(),
-		absolute_discount: z.any(),
-		absolute_creditnote: z.any(),
+/**
+ * Thirdparty schema (Societe) — Dolibarr v22.0.4
+ *
+ * Source: htdocs/societe/class/societe.class.php (fetch)
+ * API: htdocs/societe/class/api_thirdparties.class.php (_cleanObjectDatas)
+ *
+ * CommonObjectSchema omit: total_ht, total_tva, total_localtax1, total_localtax2, total_ttc
+ * (removed by Thirdparty API _cleanObjectDatas)
+ *
+ * Note: `name` from CommonObjectSchema is the primary identifier for Societe (NOT removed).
+ */
+export const ThirdpartySchema = CommonObjectSchema.omit({
+	total_ht: true,
+	total_tva: true,
+	total_localtax1: true,
+	total_localtax2: true,
+	total_ttc: true,
+})
+	.extend({
+		// ── Company identity ──
+		/** @type string — Alias name */
+		name_alias: z.string().nullable(),
+		/** @type string — Address */
+		address: z.string().nullable(),
+		/** @type string — Zip/postal code */
+		zip: z.string().nullable(),
+		/** @type string — Town/city */
+		town: z.string().nullable(),
+		/** @type int — Region ID */
+		region_id: z.number().nullable(),
+		/** @type string — Phone number */
+		phone: z.string().nullable(),
+		/** @type string — Mobile phone number */
+		phone_mobile: z.string().nullable(),
+		/** @type string — Fax number */
+		fax: z.string().nullable(),
+		/** @type string — Email address */
+		email: z.string().nullable(),
+		/** @type Record<string,string> — Social networks {network: value} */
+		socialnetworks: z.record(z.string(), z.string()).nullable(),
+		/** @type string — Website URL */
+		url: z.string().nullable(),
+		/** @type string — Barcode */
+		barcode: z.string().nullable(),
+
+		// ── Legal identification ──
+		/** @type string — Professional ID 1 (SIREN in France) */
+		idprof1: z.string().nullable(),
+		/** @type string — Professional ID 2 (SIRET in France) */
+		idprof2: z.string().nullable(),
+		/** @type string — Professional ID 3 (NAF in France) */
+		idprof3: z.string().nullable(),
+		/** @type string — Professional ID 4 (RCS in France) */
+		idprof4: z.string().nullable(),
+		/** @type string — Professional ID 5 */
+		idprof5: z.string().nullable(),
+		/** @type string — Professional ID 6 */
+		idprof6: z.string().nullable(),
+
+		// ── Tax ──
+		/** @type int|string — VAT liable (0=no, 1=yes) */
+		tva_assuj: numstr.nullable(),
+		/** @type string — Intra-community VAT number */
+		tva_intra: z.string().nullable(),
+		/** @type int|string — VAT reverse charge (0=no, 1=yes) */
+		vat_reverse_charge: numstr.nullable(),
+		/** @type int|string — Local tax 1 liable */
+		localtax1_assuj: numstr.nullable(),
+		/** @type float|string — Local tax 1 value */
+		localtax1_value: numstr.nullable(),
+		/** @type int|string — Local tax 2 liable */
+		localtax2_assuj: numstr.nullable(),
+		/** @type float|string — Local tax 2 value */
+		localtax2_value: numstr.nullable(),
+
+		// ── Company info ──
+		/** @type string — Managers/directors */
+		managers: z.string().nullable(),
+		/** @type float|string — Capital amount */
+		capital: numstr.nullable(),
+		/** @type int — Company type ID (c_typent) */
+		typent_id: z.number().nullable(),
+		/** @type string — Company type code */
+		typent_code: z.string().nullable(),
+		/** @type int — Staff range ID (c_effectif) */
+		effectif_id: z.number().nullable(),
+		/** @type string — Staff range label */
+		effectif: z.string().nullable(),
+		/** @type int|string — Legal form code (c_forme_juridique) */
+		forme_juridique_code: numstr.nullable(),
+		/** @type string — Legal form label */
+		forme_juridique: z.string().nullable(),
+
+		// ── Commercial terms ──
+		/** @type string — Prospect level (PL_NONE, PL_LOW, PL_MEDIUM, PL_HIGH) */
+		fk_prospectlevel: z.string().nullable(),
+		/** @type float|string — Customer discount percent */
+		remise_percent: numstr.nullable(),
+		/** @type float|string — Supplier discount percent */
+		remise_supplier_percent: numstr.nullable(),
+		/** @type int — Customer payment mode ID */
+		mode_reglement_id: z.number().nullable(),
+		/** @type int — Customer payment condition ID */
+		cond_reglement_id: z.number().nullable(),
+		/** @type float|string — Deposit percent */
+		deposit_percent: numstr.nullable(),
+		/** @type int — Transport mode ID */
+		transport_mode_id: z.number().nullable(),
+		/** @type int — Supplier payment mode ID */
+		mode_reglement_supplier_id: z.number().nullable(),
+		/** @type int — Supplier payment condition ID */
+		cond_reglement_supplier_id: z.number().nullable(),
+		/** @type int — Supplier transport mode ID */
+		transport_mode_supplier_id: z.number().nullable(),
+		/** @type int — Shipping method ID */
+		shipping_method_id: z.number().nullable(),
+
+		// ── Client / Supplier flags ──
+		/** @type int|string — Client type (0=none, 1=customer, 2=prospect, 3=customer+prospect) */
+		client: numstr.nullable(),
+		/** @type int|string — Prospect flag (deprecated, use client) */
+		prospect: numstr.nullable(),
+		/** @type int|string — Supplier flag (0=no, 1=yes) */
+		fournisseur: numstr.nullable(),
+
+		// ── Codes ──
+		/** @type string — Customer code */
+		code_client: z.string().nullable(),
+		/** @type string — Supplier code */
+		code_fournisseur: z.string().nullable(),
+		/** @type string — Customer accounting code */
+		code_compta_client: z.string().nullable(),
+		/** @type string — Customer general accounting code */
+		accountancy_code_customer_general: z.string().nullable(),
+		/** @type string — Supplier accounting code */
+		code_compta_fournisseur: z.string().nullable(),
+		/** @type string — Supplier general accounting code */
+		accountancy_code_supplier_general: z.string().nullable(),
+		/** @type string — Purchase accounting code */
+		accountancy_code_buy: z.string().nullable(),
+		/** @type string — Sales accounting code */
+		accountancy_code_sell: z.string().nullable(),
+
+		// ── Prospect status ──
+		/** @type int — Prospect commercial status ID */
+		stcomm_id: z.number().nullable(),
+		/** @type string — Prospect status picto */
+		stcomm_picto: z.string().nullable(),
+		/** @type string — Prospect status label */
+		status_prospect_label: z.string().nullable(),
+
+		// ── Pricing ──
+		/** @type int — Price level for multi-prices */
+		price_level: z.number().nullable(),
+		/** @type float|string — Outstanding invoice limit */
+		outstanding_limit: numstr.nullable(),
+		/** @type float|string — Minimum order amount (customer) */
+		order_min_amount: numstr.nullable(),
+		/** @type float|string — Minimum order amount (supplier) */
+		supplier_order_min_amount: numstr.nullable(),
+
+		// ── Hierarchy ──
+		/** @type int — Parent thirdparty ID */
+		parent: z.number().nullable(),
+
+		// ── Locale & Web ──
+		/** @type string — Default language code (e.g. fr_FR) */
+		default_lang: z.string().nullable(),
+		/** @type string — Web services URL */
+		webservices_url: z.string().nullable(),
+		/** @type string — Web services key */
+		webservices_key: z.string().nullable(),
+
+		// ── Logo ──
+		/** @type string — Logo filename */
+		logo: z.string().nullable(),
+		/** @type string — Square logo filename */
+		logo_squarred: z.string().nullable(),
+
+		// ── Warehouse ──
+		/** @type int — Default warehouse ID */
+		fk_warehouse: z.number().nullable(),
+
+		// ── Incoterms ──
+		/** @type int — Incoterm record ID */
+		fk_incoterms: z.number().nullable(),
+		/** @type string — Incoterm location */
+		location_incoterms: z.string().nullable(),
+		/** @type string — Incoterm label (from join) */
+		label_incoterms: z.string().nullable(),
+
+		// ── Multicurrency ──
+		/** @type int — Multicurrency record ID */
+		fk_multicurrency: z.number().nullable(),
+
+		// ── Discounts (set by API _fetch) ──
+		/** @type float|string — Absolute discount available */
+		absolute_discount: numstr.nullable(),
+		/** @type float|string — Credit note discount available */
+		absolute_creditnote: numstr.nullable(),
+
+		// ── Mailing (conditional on module) ──
+		/** @type int — No email flag (0=allow, 1=block) */
+		no_email: z.number().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

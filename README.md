@@ -1,16 +1,23 @@
 # @tosave04/dolibarr-utils-ts
 
-> **⚠️ Breaking Change :** The migration to Zod 4 is underway. Major changes to schemas are expected. Please verify the compatibility of your existing implementations when upgrading.
-
 Typescript communication tools, Zod schemas, and utilities for the Dolibarr REST API.
 
 ## Description
 
 `@tosave04/dolibarr-utils-ts` is a TypeScript library designed to facilitate communication with the Dolibarr REST API. It includes a collection of methods, interfaces, and schemas that simplify the process of interacting with Dolibarr, a popular open-source ERP and CRM system. The library provides a structured way to perform CRUD operations and other common actions on various Dolibarr modules.
 
+## Features
+
+- **Full API coverage** — 44 modules covering 100% of the Dolibarr REST API endpoints
+- **Strictly typed Zod 4 schemas** — Validated interfaces for all Dolibarr objects with precise types
+- **Dual format** — CJS + ESM + `.d.ts` output via tsup
+- **TypeScript strict** — No `as any` in source code
+- **JSDoc documented** — All public methods documented with `@param` and `@return`
+- **534 tests** across 46 test suites
+
 ## Dolibarr
 
-The module was developed and tested on Dolibarr version `17.0.2`. Further changes to the Dolibarr REST API are not supported at this time.
+The library targets Dolibarr version **v22.0.4** REST API. It is backward compatible with v17.0.2+.
 
 ## Installation
 
@@ -134,54 +141,51 @@ dolibarrApi.products
 
 ## Modules
 
-The `DolibarrApi` class provides methods for various Dolibarr modules, including:
+The `DolibarrApi` class provides methods for all 44 Dolibarr REST API modules:
 
-- `agendaevents`
-- `bankaccounts`
-- `categories`
-- `contacts`
-- `documents`
-- `invoices`
-- `login`
-- `orders`
-- `products`
-- `proposals`
-- `setup`
-- `shipments`
-- `status`
-- `stockmovements`
-- `thirdparties`
-- `tickets`
-- `users`
-- `warehouses`
+| Module | Endpoint | Module | Endpoint |
+|---|---|---|---|
+| `accountancy` | `/accountancy` | `multicurrencies` | `/multicurrencies` |
+| `agendaevents` | `/agendaevents` | `objectlinks` | `/objectlinks` |
+| `bankaccounts` | `/bankaccounts` | `orders` | `/orders` |
+| `boms` | `/boms` | `partnerships` | `/partnerships` |
+| `categories` | `/categories` | `products` | `/products` |
+| `contacts` | `/contacts` | `projects` | `/projects` |
+| `contracts` | `/contracts` | `proposals` | `/proposals` |
+| `documents` | `/documents` | `receptions` | `/receptions` |
+| `donations` | `/donations` | `recruitments` | `/recruitments` |
+| `eventattendees` | `/agendaevents` | `salaries` | `/salaries` |
+| `expensereports` | `/expensereports` | `setup` | `/setup` |
+| `interventions` | `/interventions` | `shipments` | `/shipments` |
+| `invoices` | `/invoices` | `status` | `/status` |
+| `knowledgemanagement` | `/knowledgemanagement` | `stockmovements` | `/stockmovements` |
+| `login` | `/login` | `subscriptions` | `/subscriptions` |
+| `members` | `/members` | `supplierinvoices` | `/supplierinvoices` |
+| `mos` | `/mos` | `supplierorders` | `/supplierorders` |
+| `tasks` | `/tasks` | `supplierproposals` | `/supplier_proposals` |
+| `thirdparties` | `/thirdparties` | `tickets` | `/tickets` |
+| `users` | `/users` | `warehouses` | `/warehouses` |
+| `webhook` | `/webhook` | `workstations` | `/workstations` |
+| `zapier` | `/zapier` | | |
 
-Each module includes methods for listing, creating, updating, and deleting resources.
+Each module includes methods for listing, creating, updating, and deleting resources, plus module-specific operations.
 
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a pull request or open an issue on GitHub.
 
-### Tricks
+### Adding a new module
 
-- Regex to help format comments :
-
-```bash
-find: @(param|return)\s*([\w|<>]+)\s*(\$(\w*))?\s*
-replace: @$1\t$2\t\t$4\t\t
-```
-
-- Added method: clone `_template.ts` file.
-
-- Added interface: clone `_template.interfaces.ts` file and add the export in `interfaces/index.ts`.
-
-- Added test: clone `tests/template.ts` file and replace `.ts` by `.test.ts`.
-
-- Build `dist` folder :
+1. Clone `src/methods/_template.ts` for methods
+2. Clone `src/interfaces/_template.interfaces.ts` for the Zod schema + interface, export in `src/interfaces/index.ts`
+3. Register the module in `src/DolibarrApi.class.ts`
+4. Clone `tests/_template.ts` (rename to `.test.ts`) for tests
+5. Validate:
 
 ```bash
-yarn test # To check the cohesion of the methods
-yarn build # tsup compilation of the dist folder
-yarn test-dist # Run the `test.js` file created in the dist folder
+yarn test        # Jest — all tests must pass
+yarn build       # tsup — CJS + ESM + DTS
+yarn test-dist   # Runtime check
 ```
 
 ## License

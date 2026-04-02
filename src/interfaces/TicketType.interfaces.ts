@@ -1,13 +1,23 @@
-import { z } from "zod"
+import { z } from "zod/v4"
 
+/**
+ * Schema for ticket type (c_ticket_type dictionary).
+ * Endpoint: GET /setup/dictionary/ticket_types
+ */
 export const TicketTypeSchema = z
 	.object({
-		rowid: z.string(),
-		code: z.string(),
-		pos: z.string(),
-		label: z.string(),
-		use_default: z.string(),
-		description: z.string().or(z.null()),
+		/** @type string — Row ID */
+		rowid: z.string().nullable(),
+		/** @type string — Type code */
+		code: z.string().nullable(),
+		/** @type string — Display position */
+		pos: z.string().nullable(),
+		/** @type string — Type label */
+		label: z.string().nullable(),
+		/** @type string — Use as default (0 or 1) */
+		use_default: z.string().nullable(),
+		/** @type string|null — Description */
+		description: z.string().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

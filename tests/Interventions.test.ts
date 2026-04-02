@@ -23,7 +23,7 @@ describe("Interventions", () => {
 	})
 
 	it("should create an intervention", async () => {
-		const response = await api.interventions.create({ socid: "1", description: "Test" })
+		const response = await api.interventions.create({ socid: 1, description: "Test" })
 		expect(response).toEqual({ data: "test" })
 	})
 

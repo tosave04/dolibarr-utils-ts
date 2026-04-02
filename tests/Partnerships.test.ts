@@ -23,7 +23,7 @@ describe("Partnerships", () => {
 	})
 
 	it("should create a partnership", async () => {
-		const response = await api.partnerships.create({ fk_soc: "1", fk_type: "1" })
+		const response = await api.partnerships.create({ fk_soc: 1, fk_type: 1 })
 		expect(response).toEqual({ data: "test" })
 	})
 

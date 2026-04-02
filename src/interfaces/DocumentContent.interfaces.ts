@@ -1,12 +1,21 @@
-import { z } from "zod"
+import { z } from "zod/v4"
 
+/**
+ * Schema for document download content.
+ * Endpoint: GET /documents/download
+ */
 export const DocumentContentSchema = z
 	.object({
-		filename: z.string(),
-		"content-type": z.string(),
-		filesize: z.number(),
-		content: z.string(),
-		encoding: z.string(),
+		/** @type string — File name */
+		filename: z.string().nullable(),
+		/** @type string — MIME content type */
+		"content-type": z.string().nullable(),
+		/** @type int — File size in bytes */
+		filesize: z.number().nullable(),
+		/** @type string — Base64 encoded file content */
+		content: z.string().nullable(),
+		/** @type string — Encoding type ("base64") */
+		encoding: z.string().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

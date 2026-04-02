@@ -1,84 +1,55 @@
-import { z } from "zod"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-export const BankAccountLineSchema = z
-	.object({
-		id: z.string(),
-		ref: z.string(),
-		datec: z.string(),
-		dateo: z.string(),
-		datev: z.string(),
-		amount: z.string(),
-		amount_main_currency: z.any(),
-		fk_user_author: z.string(),
-		fk_user_rappro: z.any(),
-		fk_type: z.string(),
-		fk_bordereau: z.string(),
-		fk_account: z.string(),
-		bank_account_ref: z.string(),
-		bank_account_label: z.string(),
-		numero_compte: z.any(),
-		emetteur: z.any(),
-		rappro: z.string(),
-		num_releve: z.any(),
-		num_chq: z.any(),
-		bank_chq: z.any(),
-		label: z.string(),
-		entity: z.any(),
-		import_key: z.any(),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: z.any(),
-		canvas: z.any(),
-		fk_project: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref_ext: z.any(),
-		statut: z.any(),
-		status: z.any(),
-		country_id: z.any(),
-		country_code: z.any(),
-		state_id: z.any(),
-		region_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		shipping_method_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		total_ht: z.any(),
-		total_tva: z.any(),
-		total_localtax1: z.any(),
-		total_localtax2: z.any(),
-		total_ttc: z.any(),
-		lines: z.any(),
-		name: z.any(),
-		lastname: z.any(),
-		firstname: z.any(),
-		civility_id: z.any(),
-		date_creation: z.any(),
-		date_validation: z.any(),
-		date_modification: z.any(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.number(),
+/**
+ * Schema for Dolibarr Bank Account Line (AccountLine class).
+ *
+ * AccountLine extends CommonObjectLine extends CommonObject.
+ * The parent `_cleanObjectDatas` is called directly on AccountLine objects
+ * returned by the `GET /bankaccounts/{id}/lines` endpoint — no override.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/compta/bank/class/account.class.php (AccountLine class)
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/compta/bank/class/api_bankaccounts.class.php
+ */
+export const BankAccountLineSchema = CommonObjectSchema
+	.extend({
+		// ── Bank line info ──
+		/** @type int — Creation date (timestamp) */
+		datec: z.string().nullable(),
+		/** @type int — Operation date */
+		dateo: z.string().nullable(),
+		/** @type int — Value date */
+		datev: z.string().nullable(),
+		/** @type float — Amount in bank account currency */
+		amount: numstr.nullable(),
+		/** @type float — Amount in company main currency (if different) */
+		amount_main_currency: numstr.nullable(),
+		/** @type string — Bank transaction line label */
+		label: z.string().nullable(),
+		/** @type int — Author user ID */
+		fk_user_author: numstr.nullable(),
+		/** @type int — Reconciliation user ID */
+		fk_user_rappro: numstr.nullable(),
+		/** @type string — Type of operation (e.g. 'SOLD', 'VIR', 'CHQ', 'CB', 'PPL') */
+		fk_type: z.string().nullable(),
+		/** @type int — Cheque receipt ID */
+		fk_bordereau: numstr.nullable(),
+		/** @type string — Bank account ref (from JOIN) */
+		bank_account_ref: z.string().nullable(),
+		/** @type string — Bank account label (from JOIN) */
+		bank_account_label: z.string().nullable(),
+		/** @type string — Accountancy account number */
+		numero_compte: z.string().nullable(),
+		/** @type string — Cheque issuer name */
+		emetteur: z.string().nullable(),
+		/** @type int<0,1> — 1 if reconciled */
+		rappro: numstr.nullable(),
+		/** @type string — Bank statement number */
+		num_releve: z.string().nullable(),
+		/** @type string — Cheque number */
+		num_chq: z.string().nullable(),
+		/** @type string — Cheque bank name */
+		bank_chq: z.string().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

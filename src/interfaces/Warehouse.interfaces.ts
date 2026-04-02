@@ -1,77 +1,45 @@
-import { z } from "zod"
+import { z } from "zod/v4"
+import { CommonObjectSchema } from "./CommonObject.interfaces.js"
 
-export const WarehouseSchema = z
-	.object({
-		libelle: z.string(),
-		label: z.string(),
-		description: z.string(),
-		statut: z.string(),
-		lieu: z.string(),
-		address: z.string(),
-		zip: z.string(),
-		town: z.string(),
-		phone: z.string(),
-		fax: z.string(),
-		fk_parent: z.any(),
-		fk_project: z.any(),
-		id: z.string(),
-		entity: z.string(),
-		import_key: z.any(),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: z.any(),
-		canvas: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref: z.string(),
-		ref_ext: z.any(),
-		status: z.any(),
-		country_id: z.string(),
-		country_code: z.string(),
-		state_id: z.any(),
-		region_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		shipping_method_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		fk_account: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		total_ht: z.any(),
-		total_tva: z.any(),
-		total_localtax1: z.any(),
-		total_localtax2: z.any(),
-		total_ttc: z.any(),
-		lines: z.any(),
-		name: z.any(),
-		lastname: z.any(),
-		firstname: z.any(),
-		civility_id: z.any(),
-		date_creation: z.any(),
-		date_validation: z.any(),
-		date_modification: z.any(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.number(),
-	})
+/**
+ * Zod schema for Dolibarr Warehouse (Entrepot) object.
+ *
+ * Based on htdocs/product/stock/class/entrepot.class.php — Entrepot::fetch()
+ * and htdocs/product/stock/class/api_warehouses.class.php — _cleanObjectDatas()
+ *
+ * Warehouse API only delegates to parent cleanup — no additional field removal.
+ */
+export const WarehouseSchema = CommonObjectSchema.extend({
+	// ── Warehouse info ──
+	/** @type string — Warehouse label (deprecated, use label) */
+	libelle: z.string().nullable(),
+	/** @type string — Warehouse label */
+	label: z.string().nullable(),
+	/** @type string — Description */
+	description: z.string().nullable(),
+	/** @type string — Location (lieu) */
+	lieu: z.string().nullable(),
+
+	// ── Address ──
+	/** @type string — Address */
+	address: z.string().nullable(),
+	/** @type string — Zip/postal code */
+	zip: z.string().nullable(),
+	/** @type string — Town/city */
+	town: z.string().nullable(),
+	/** @type int — Region ID */
+	region_id: z.number().nullable(),
+
+	// ── Contact info ──
+	/** @type string — Phone number */
+	phone: z.string().nullable(),
+	/** @type string — Fax number */
+	fax: z.string().nullable(),
+
+	// ── Links ──
+	/** @type int — Parent warehouse ID */
+	fk_parent: z.number().nullable(),
+})
 	.partial()
 	.catchall(z.any())
 

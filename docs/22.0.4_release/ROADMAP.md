@@ -109,10 +109,10 @@
 | # | Tâche | Description | Statut |
 |---|---|---|---|
 | 5.1 | **Audit des endpoints existants** | Vérifier que chaque module implémenté couvre tous les endpoints disponibles dans v22.0.4. Audit complet (41 modules comparés au source PHP) + implémentation de 31 endpoints manquants sur 7 modules. | ✅ Done |
-| 5.2 | **Enrichissement des schémas Zod** | Passer en revue les schémas existants pour ajouter les propriétés manquantes découvertes via l'API v22.0.4 | ⬜ À faire |
-| 5.3 | **Documentation JSDoc** | Compléter les JSDoc des fonctions `declare` pour tous les modules | ⬜ À faire |
-| 5.4 | **Tests de couverture** | Vérifier que chaque méthode publique a au moins 1 test | ⬜ À faire |
-| 5.5 | **Mise à jour du README** | Documenter les nouveaux modules et la compatibilité v22.0.4 | ⬜ À faire |
+| 5.2 | **Typage strict des schémas Zod** | Remplacer tous les `z.any()` par des types précis (`z.string()`, `z.number()`, etc.) en se basant sur le code source PHP Dolibarr v22.0.4. Voir détail ci-dessous. ~1200 `z.any()` remplacés dans 44+ fichiers. | ✅ Done |
+| 5.3 | **Documentation JSDoc** | Compléter les JSDoc des fonctions `declare` pour tous les modules. 43/43 fichiers méthodes documentés avec `@param` et `@return`. | ✅ Done |
+| 5.4 | **Tests de couverture** | Vérifier que chaque méthode publique a au moins 1 test. 44/44 modules à 100% — 534 tests, 46 suites. | ✅ Done |
+| 5.5 | **Mise à jour du README** | Documenter les 44 modules, features (typage strict, Zod 4, JSDoc, 534 tests), compatibilité v22.0.4. | ✅ Done |
 | 5.6 | **Bump version** | Passer en version majeure (v2.0.0) pour marquer la compatibilité v22.0.4 | ⬜ À faire |
 
 ### Livrables Phase 5.1 — Audit + Implémentation
@@ -129,6 +129,71 @@
   - `setup` : `actionTriggersList`, `regionsList`, `getRegion`, `getRegionByCode`, `getConfs`, `incotermsList`, `deleteExtrafield`, `getExtrafield`, `createExtrafield`, `updateExtrafield`
 - [x] 31 tests ajoutés (521 total)
 - [x] `yarn test && yarn build && yarn test-dist` ✅
+
+### Plan Phase 5.2 — Typage strict des schémas Zod (élimination de `z.any()`)
+
+> **Objectif** : Remplacer les ~1200 `z.any()` par des types Zod précis (`z.string()`, `z.number()`, `z.union()`, `z.array()`, etc.) basés sur l'analyse du code source PHP Dolibarr v22.0.4.
+> **Scope** : ~44 fichiers interfaces contenant des propriétés `z.any()`.
+> **Contrainte** : `.partial().catchall(z.any())` reste en place (champs non documentés tolérés).
+> **Source de vérité** : Classes PHP Dolibarr (`htdocs/*/class/*.class.php`) + fichiers API (`api_*.class.php`).
+
+#### Étape 5.2.A — Préparation
+
+| # | Tâche | Détail | Statut |
+|---|---|---|---|
+| A1 | Mise à jour ROADMAP | Ce plan détaillé | ✅ Done |
+| A2 | Mise à jour REST_API_LIST.md | Colonne "Schéma typé" par module | ✅ Done |
+
+#### Étape 5.2.B — Recherche documentaire et banque de données (`docs/`)
+
+> Créer un dossier `docs/` contenant un fichier source par module Dolibarr, documentant la structure exacte de chaque propriété PHP (nom, type SQL, type PHP, nullable, commentaire) extraite des classes Dolibarr.
+
+| # | Tâche | Fichiers cibles | Source PHP | Statut |
+|---|---|---|---|---|
+| B1 | **Objets partagés** | `docs/Line.md`, `docs/CommonObject.md` | `commonobject.class.php`, `commonobjectline.class.php` | ⏭️ Skippé |
+| B2 | **Tiers & Contacts** | `docs/Thirdparty.md`, `docs/Contact.md` | `societe.class.php`, `contact.class.php` | ⏭️ Skippé |
+| B3 | **Produits** | `docs/Product.md` | `product.class.php` | ⏭️ Skippé |
+| B4 | **Commercial (vente)** | `docs/Proposal.md`, `docs/Order.md`, `docs/Invoice.md` | `propal.class.php`, `commande.class.php`, `facture.class.php` | ⏭️ Skippé |
+| B5 | **Commercial (achat)** | `docs/SupplierProposal.md`, `docs/SupplierOrder.md`, `docs/SupplierInvoice.md` | `supplier_proposal.class.php`, `fournisseur.commande.class.php`, `fournisseur.facture.class.php` | ⏭️ Skippé |
+| B6 | **Projets & Tâches** | `docs/Project.md`, `docs/Task.md` | `project.class.php`, `task.class.php` | ⏭️ Skippé |
+| B7 | **Logistique** | `docs/Shipment.md`, `docs/Reception.md`, `docs/Warehouse.md`, `docs/StockMovement.md` | `expedition.class.php`, `reception.class.php`, `entrepot.class.php`, `mouvementstock.class.php` | ⏭️ Skippé |
+| B8 | **Comptabilité & Banque** | `docs/BankAccount.md`, `docs/BankAccountLine.md`, `docs/Salary.md` | `account.class.php`, `salary.class.php` | ⏭️ Skippé |
+| B9 | **RH & Membres** | `docs/Member.md`, `docs/ExpenseReport.md`, `docs/User.md`, `docs/Group.md` | `adherent.class.php`, `expensereport.class.php`, `user.class.php`, `usergroup.class.php` | ⏭️ Skippé |
+| B10 | **Contrats & Interventions** | `docs/Contract.md`, `docs/Intervention.md` | `contrat.class.php`, `fichinter.class.php` | ⏭️ Skippé |
+| B11 | **Agenda & Tickets** | `docs/AgendaEvent.md`, `docs/Ticket.md`, `docs/EventAttendee.md` | `actioncomm.class.php`, `ticket.class.php` | ⏭️ Skippé |
+| B12 | **Production** | `docs/Bom.md`, `docs/Mo.md`, `docs/Workstation.md` | `bom.class.php`, `mo.class.php`, `workstation.class.php` | ⏭️ Skippé |
+| B13 | **Divers** | `docs/Donation.md`, `docs/Subscription.md`, `docs/Partnership.md`, `docs/MultiCurrency.md`, `docs/Recruitment.md`, `docs/KnowledgeRecord.md`, `docs/ObjectLink.md`, `docs/Category.md` | Classes respectives | ⏭️ Skippé |
+| B14 | **Modules légers** | `docs/WebhookTarget.md`, `docs/ZapierHook.md`, `docs/Pdf.md`, `docs/ExtraField.md` | Classes respectives | ⏭️ Skippé |
+
+#### Étape 5.2.C — Mise à jour des interfaces (par lot)
+
+> Chaque lot met à jour les fichiers `.interfaces.ts` en remplaçant `z.any()` par les types Zod corrects issus de la banque `docs/`. Build + test après chaque lot.
+
+| # | Lot | Interfaces | z.any() estimé | Statut |
+|---|---|---|---|---|
+| C1 | **Objets partagés** | `Line`, `LinkedObjectsIds`, `ContactsIds` | ~100 | ✅ Done |
+| C2 | **Tiers & Contacts** | `Thirdparty`, `Contact`, `Company` | ~310 | ✅ Done |
+| C3 | **Produits** | `Product`, `Warehouse`, `StockMovement` | ~90 | ✅ Done |
+| C4 | **Documents vente** | `Proposal`, `Order`, `Invoice` | ~250 | ✅ Done |
+| C5 | **Documents achat** | `SupplierProposal`, `SupplierOrder`, `SupplierInvoice` | ~255 | ✅ Done |
+| C6 | **Contrats & Interventions** | `Contract`, `Intervention` | ~130 | ✅ Done |
+| C7 | **Projets & Tâches** | `Project`, `Task` | ~130 | ✅ Done |
+| C8 | **Banque** | `BankAccount`, `BankAccountLine` | ~135 | ✅ Done |
+| C9 | **Membres** | `Member`, `MemberType`, `Subscription`, `Donation` | ~100 | ✅ Done |
+| C10 | **Agenda** | `AgendaEvent`, `EventAttendee`, `EventType` | ~103 | ✅ Done |
+| C11 | **Expéditions** | `ExpenseReport`, `ShipmentLine`, `Shipment`, `Reception` | ~200 | ✅ Done |
+| C12 | **Classement & Docs** | `Category`, `Document`, `KnowledgeRecord` | ~50 | ✅ Done |
+| C13 | **Production** | `Bom`, `Mo`, `Workstation`, `Recruitment` | ~103 | ✅ Done |
+| C14 | **Restants** | `Salary`, `Ticket`, `Partnership`, `MultiCurrency`, `ObjectLink`, `Pdf`, `ExtraField`, `ZapierHook`, `WebhookTarget`, `User`, `Group` | ~470 | ✅ Done |
+
+#### Étape 5.2.D — Audit final et polish
+
+| # | Tâche | Détail | Statut |
+|---|---|---|---|
+| D1 | **Grep z.any() résiduel** | Vérifier qu'aucun `z.any()` ne subsiste dans les propriétés de schéma (seul `.catchall(z.any())` autorisé) | ✅ Done |
+| D2 | **Build + test complet** | `yarn test && yarn build && yarn test-dist` — 534 tests, 46 suites, build CJS+ESM+DTS, 7/7 runtime | ✅ Done |
+| D3 | **Revue Human-Quality** | Imports `zod/v4` corrigés (36 fichiers), numstr unifié, z.any() résiduels éliminés (Project, Invoice), nommage cohérent | ✅ Done |
+| D4 | **Mise à jour README** | Mentionner le typage strict dans les features | ✅ Done |
 
 ---
 
@@ -193,5 +258,6 @@ yarn test && yarn build && yarn test-dist
 
 - **Version cible API** : Dolibarr v22.0.4 (mise à jour depuis v17.0.2)
 - **Compatibilité descendante** : Les modules existants restent compatibles v17.0.2+
-- **Loose typing** : Tous les schémas utilisent `z.any()` + `.partial().catchall(z.any())` — c'est intentionnel pour supporter les variations entre versions d'API
+- **Typage strict (Phase 5.2)** : Remplacement progressif de `z.any()` par des types Zod précis. Le `.partial().catchall(z.any())` reste en place pour tolérer les champs non documentés.
+- **Source des types** : Classes PHP Dolibarr (`htdocs/*/class/*.class.php`) + SQL schema (`*.sql`)
 - **Source des endpoints** : Fichiers `api_*.class.php` dans le [dépôt GitHub Dolibarr](https://github.com/Dolibarr/dolibarr/tree/22.0.4)

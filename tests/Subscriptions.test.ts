@@ -23,7 +23,7 @@ describe("Subscriptions", () => {
 	})
 
 	it("should create a subscription", async () => {
-		const response = await api.subscriptions.create({ fk_adherent: "1", dateh: "2024-01-01", datef: "2024-12-31", amount: "100" })
+		const response = await api.subscriptions.create({ fk_adherent: 1, dateh: "2024-01-01", datef: "2024-12-31", amount: "100" })
 		expect(response).toEqual({ data: "test" })
 	})
 

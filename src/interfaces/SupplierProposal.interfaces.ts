@@ -1,92 +1,79 @@
-import { z } from "zod"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 import { LineSchema } from "./Line.interfaces.js"
-import { ContactsIdsSchema } from "./ContactsIds.interfaces.js"
 import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
 
-export const SupplierProposalSchema = z
-	.object({
-		socid: z.any(),
-		contactid: z.any(),
-		ref_fourn: z.any(),
-		ref_supplier: z.any(),
-		statut: z.any(),
-		status: z.any(),
-		datec: z.any(),
-		date_creation: z.any(),
-		datev: z.any(),
-		date_validation: z.any(),
-		date: z.any(),
-		datep: z.any(),
-		date_livraison: z.any(),
-		delivery_date: z.any(),
-		fin_validite: z.any(),
-		user_author_id: z.any(),
-		user_valid_id: z.any(),
-		user_close_id: z.any(),
-		price: z.any(),
-		tva: z.any(),
-		total: z.any(),
-		cond_reglement_code: z.any(),
-		deposit_percent: z.any(),
-		mode_reglement_code: z.any(),
-		remise_percent: z.any(),
-		remise: z.any(),
-		remise_absolue: z.any(),
-		fk_address: z.any(),
-		address_type: z.any(),
-		demand_reason_id: z.any(),
-		demand_reason_code: z.any(),
-		extraparams: z.array(z.any()),
-		lines: z.array(LineSchema),
-		line: z.any(),
-		fk_multicurrency: z.any(),
-		multicurrency_code: z.any(),
-		multicurrency_tx: z.any(),
-		multicurrency_total_ht: z.any(),
-		multicurrency_total_tva: z.any(),
-		multicurrency_total_ttc: z.any(),
-		id: z.any(),
-		entity: z.any(),
-		validateFieldsErrors: z.array(z.any()),
-		import_key: z.any(),
-		array_options: z.any(),
-		array_languages: z.any(),
-		contacts_ids: z.array(ContactsIdsSchema),
-		linked_objects: z.any(),
-		linkedObjectsIds: LinkedObjectsIdsSchema.or(z.null()).or(z.any()),
-		linkedObjectsFullLoaded: z.any(),
-		canvas: z.any(),
-		fk_project: z.any(),
-		fk_projet: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref: z.any(),
-		ref_ext: z.any(),
-		country_id: z.any(),
-		country_code: z.any(),
-		state_id: z.any(),
-		region_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		shipping_method_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		fk_account: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		total_ht: z.any(),
-		total_tva: z.any(),
-		total_localtax1: z.any(),
-		total_localtax2: z.any(),
-		total_ttc: z.any(),
-		date_closing: z.any(),
-		module_source: z.any(),
-		pos_source: z.any(),
+/**
+ * Zod schema for a supplier proposal / price request (`SupplierProposal`).
+ *
+ * Extends `CommonObjectSchema` with omission of `name`, `lastname`,
+ * `firstname`, `civility_id` (removed by `_cleanObjectDatas` in
+ * `api_supplier_proposals.class.php`; also removes `address`, `datec`,
+ * `datev` which are not in CommonObjectSchema).
+ *
+ * Properties sourced from:
+ * - `htdocs/supplier_proposal/class/supplier_proposal.class.php` (Dolibarr v22.0.4)
+ * - `htdocs/supplier_proposal/class/api_supplier_proposals.class.php` (`get` + `_cleanObjectDatas`)
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/supplier_proposal/class/supplier_proposal.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/supplier_proposal/class/api_supplier_proposals.class.php
+ */
+export const SupplierProposalSchema = CommonObjectSchema.omit({
+	name: true,
+	lastname: true,
+	firstname: true,
+	civility_id: true,
+})
+	.extend({
+		// ── Thirdparty ──
+		/** @type int — Thirdparty / supplier ID (fk_soc) */
+		socid: z.number().nullable(),
+
+		// ── Supplier references ──
+		/** @type string — Supplier reference (deprecated, use ref_supplier) */
+		ref_fourn: z.string().nullable(),
+		/** @type string — Supplier reference */
+		ref_supplier: z.string().nullable(),
+
+		// ── Dates ──
+		/** @type int|string — Proposal date (= date_creation in this class) */
+		date: numstr.nullable(),
+		/** @type int|string — Expected delivery date */
+		delivery_date: numstr.nullable(),
+
+		// ── User references ──
+		/** @type int — Author user ID (fk_user_author) */
+		user_author_id: z.number().nullable(),
+
+		// ── Payment terms ──
+		/** @type int — Payment condition ID */
+		cond_reglement_id: z.number().nullable(),
+		/** @type string — Payment condition code */
+		cond_reglement_code: z.string().nullable(),
+		/** @type string — Payment condition label for document */
+		cond_reglement_doc: z.string().nullable(),
+		/** @type int — Payment mode ID */
+		mode_reglement_id: z.number().nullable(),
+		/** @type string — Payment mode code */
+		mode_reglement_code: z.string().nullable(),
+
+		// ── Shipping ──
+		/** @type int|null — Shipping method ID */
+		shipping_method_id: z.number().nullable(),
+
+		// ── Multicurrency ──
+		/** @type int — Multicurrency record ID */
+		fk_multicurrency: z.number().nullable(),
+
+		// ── Lines ──
+		/** @type SupplierProposalLine[] — Proposal lines */
+		lines: z.array(LineSchema).nullable(),
+
+		// ── Extra ──
+		/** @type Record<string,unknown> — Extra parameters (JSON decoded) */
+		extraparams: z.record(z.string(), z.unknown()).nullable(),
+		/** @type LinkedObjectsIds — Linked objects (populated by fetchObjectLinked) */
+		linkedObjectsIds: LinkedObjectsIdsSchema.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

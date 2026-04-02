@@ -1,103 +1,106 @@
-import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 import { ShipmentLineSchema } from "./ShipmentLine.interfaces.js"
+import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
 
-import { z } from "zod"
+/**
+ * Zod schema for a shipment (`Expedition`).
+ *
+ * Extends `CommonObjectSchema` — the API `_cleanObjectDatas` in
+ * `api_shipments.class.php` calls parent then unsets:
+ * - `canvas` (→ omitted from CommonObjectSchema)
+ * - `thirdparty`, `note`, `address`, `barcode_type*` (not in CommonObjectSchema)
+ *
+ * Properties sourced from:
+ * - `htdocs/expedition/class/expedition.class.php` (Dolibarr v22.0.4)
+ * - `htdocs/expedition/class/api_shipments.class.php`
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/expedition/class/expedition.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/expedition/class/api_shipments.class.php
+ */
+export const ShipmentSchema = CommonObjectSchema.omit({ canvas: true })
+	.extend({
+		// ── Shipment info ──
+		/** @type int — Thirdparty ID (fk_soc) */
+		socid: z.number().nullable(),
+		/** @type string — Customer reference */
+		ref_customer: z.string().nullable(),
+		/** @type string — Deprecated, use ref_customer */
+		ref_client: z.string().nullable(),
+		/** @type int — Default warehouse ID */
+		entrepot_id: z.number().nullable(),
+		/** @type string — Tracking number */
+		tracking_number: z.string().nullable(),
+		/** @type string — Tracking URL */
+		tracking_url: z.string().nullable(),
+		/** @type int<0,1> — 1 if billed */
+		billed: numstr.nullable(),
+		/** @type int — Shipping method ID (fk_shipping_method) */
+		shipping_method_id: z.number().nullable(),
+		/** @type string — Shipping method label (from c_shipment_mode join) */
+		shipping_method: z.string().nullable(),
+		/** @type int — Signed status */
+		signed_status: z.number().nullable(),
 
-export const ShipmentSchema = z
-	.object({
-		socid: z.any(),
-		ref_client: z.any(),
-		ref_customer: z.any(),
-		brouillon: z.any(),
-		entrepot_id: z.any(),
-		tracking_number: z.any(),
-		tracking_url: z.any(),
-		billed: z.any(),
-		model_pdf: z.any(),
-		trueWeight: z.any(),
-		weight_units: z.any(),
-		trueWidth: z.any(),
-		width_units: z.any(),
-		trueHeight: z.any(),
-		height_units: z.any(),
-		trueDepth: z.any(),
-		depth_units: z.any(),
-		trueSize: z.any(),
-		date_delivery: z.any(),
-		date: z.any(),
-		date_expedition: z.any(),
-		date_shipping: z.any(),
-		date_creation: z.any(),
-		date_valid: z.any(),
-		meths: z.any(),
-		listmeths: z.any(),
-		lines: z.array(ShipmentLineSchema),
-		id: z.any(),
-		entity: z.any(),
-		import_key: z.any(),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: LinkedObjectsIdsSchema.or(z.null()).or(z.any()),
-		canvas: z.any(),
-		fk_project: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref: z.any(),
-		ref_ext: z.any(),
-		statut: z.any(),
-		status: z.any(),
-		country_id: z.any(),
-		country_code: z.any(),
-		state_id: z.any(),
-		region_id: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		shipping_method_id: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		fk_account: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		total_ht: z.any(),
-		total_tva: z.any(),
-		total_localtax1: z.any(),
-		total_localtax2: z.any(),
-		total_ttc: z.any(),
-		name: z.any(),
-		lastname: z.any(),
-		firstname: z.any(),
-		civility_id: z.any(),
-		date_validation: z.any(),
-		date_modification: z.any(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.any(),
-		fk_incoterms: z.any(),
-		label_incoterms: z.any(),
-		location_incoterms: z.any(),
-		user_author_id: z.any(),
-		shipping_method: z.any(),
-		size_units: z.any(),
-		fk_multicurrency: z.any(),
-		multicurrency_code: z.any(),
-		multicurrency_subprice: z.any(),
-		multicurrency_total_ht: z.any(),
-		multicurrency_total_tva: z.any(),
-		multicurrency_total_ttc: z.any(),
+		// ── Measurements ──
+		/** @type float|string — True weight (display value) */
+		trueWeight: numstr.nullable(),
+		/** @type int — Weight units */
+		weight_units: z.number().nullable(),
+		/** @type float|string — True width */
+		trueWidth: numstr.nullable(),
+		/** @type int — Width units (= size_units in DB) */
+		width_units: z.number().nullable(),
+		/** @type float|string — True height */
+		trueHeight: numstr.nullable(),
+		/** @type int — Height units (= size_units in DB) */
+		height_units: z.number().nullable(),
+		/** @type float|string — True depth */
+		trueDepth: numstr.nullable(),
+		/** @type int — Depth units (= size_units in DB) */
+		depth_units: z.number().nullable(),
+		/** @type string — Denormalized size string (DepthxWidthxHeight) */
+		trueSize: z.string().nullable(),
+		/** @type int|string — Size units */
+		size_units: numstr.nullable(),
+
+		// ── Dates ──
+		/** @type int|string — Planned delivery date */
+		date_delivery: numstr.nullable(),
+		/** @type int|string — Deprecated, use date_shipping */
+		date: numstr.nullable(),
+		/** @type int|string — Deprecated, use date_shipping */
+		date_expedition: numstr.nullable(),
+		/** @type int|string — Effective shipping date */
+		date_shipping: numstr.nullable(),
+		/** @type int|string — Validation date */
+		date_valid: numstr.nullable(),
+
+		// ── User ──
+		/** @type int — Author user ID (from fk_user_author) */
+		user_author_id: z.number().nullable(),
+		/** @type int — Author user FK (raw DB column) */
+		fk_user_author: z.number().nullable(),
+
+		// ── Incoterms (CommonIncoterm trait) ──
+		/** @type int — Incoterm ID */
+		fk_incoterms: z.number().nullable(),
+		/** @type string — Incoterm location */
+		location_incoterms: z.string().nullable(),
+		/** @type string — Incoterm label (from c_incoterms join) */
+		label_incoterms: z.string().nullable(),
+
+		// ── Multicurrency ──
+		/** @type int — Multicurrency ID */
+		fk_multicurrency: z.number().nullable(),
+
+		// ── Lines ──
+		/** @type ExpeditionLigne[] — Shipment lines */
+		lines: z.array(ShipmentLineSchema).nullable(),
+
+		// ── Linked objects ──
+		/** @type Record<string, Record<string, number|string>> */
+		linkedObjectsIds: LinkedObjectsIdsSchema.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

@@ -1,25 +1,31 @@
 import { z } from "zod/v4"
+import { CommonObjectSchema } from "./CommonObject.interfaces.js"
 
-export const KnowledgeRecordSchema = z
-	.object({
-		id: z.any(),
-		entity: z.any(),
-		ref: z.any(),
-		ref_ext: z.any(),
-		status: z.any(),
-		question: z.any(),
-		answer: z.any(),
-		lang: z.any(),
-		fk_user_creat: z.any(),
-		fk_user_modif: z.any(),
-		fk_user_valid: z.any(),
-		date_creation: z.any(),
-		date_modification: z.any(),
-		date_validation: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		import_key: z.any(),
-		array_options: z.any(),
+/**
+ * Zod schema for Dolibarr KnowledgeRecord object (v22.0.4).
+ *
+ * Extends CommonObjectSchema with KnowledgeRecord-specific fields.
+ * API `_cleanObjectDatas` override removes: `rowid` (not in CommonObject), `canvas`.
+ * The large commented-out block in the API class is NOT active — all CommonObject fields remain.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/knowledgemanagement/class/knowledgerecord.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/knowledgemanagement/class/api_knowledgemanagement.class.php
+ */
+export const KnowledgeRecordSchema = CommonObjectSchema.omit({ canvas: true })
+	.extend({
+		// ── Content ──
+		/** @type text — Question asked */
+		question: z.string().nullable(),
+		/** @type html — Answer/solution to the question */
+		answer: z.string().nullable(),
+		/** @type varchar(6) — Language code (e.g. 'fr_FR') */
+		lang: z.string().nullable(),
+
+		// ── Relations ──
+		/** @type int — Ticket category ID (fk to c_ticket_category) */
+		fk_c_ticket_category: z.number().nullable(),
+		/** @type int — Validation user ID */
+		fk_user_valid: z.number().nullable(),
 	})
 	.partial()
 	.catchall(z.any())

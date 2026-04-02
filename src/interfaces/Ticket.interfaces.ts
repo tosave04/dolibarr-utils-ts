@@ -1,74 +1,121 @@
-import { z } from "zod"
-import { TicketCategorySchema } from "./TicketCategory.interfaces.js"
-import { TicketSeveritySchema } from "./TicketSeverity.interfaces.js"
-import { TicketTypeSchema } from "./TicketType.interfaces.js"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-export const TicketSchema = z
-	.object({
-		track_id: z.string(),
-		fk_soc: z.any(),
-		fk_project: z.any(),
-		origin_email: z.any(),
-		fk_user_create: z.string(),
-		fk_user_assign: z.any(),
-		subject: z.string(),
-		message: z.string(),
-		fk_statut: z.string(),
-		status: z.string(),
-		resolution: z.any(),
-		progress: z.string(),
-		timing: z.any(),
-		type_code: TicketTypeSchema.shape.code,
-		category_code: TicketCategorySchema.shape.code,
-		severity_code: TicketSeveritySchema.shape.code,
-		type_label: TicketTypeSchema.shape.label,
-		category_label: TicketCategorySchema.shape.label,
-		severity_label: TicketSeveritySchema.shape.label,
-		email_from: z.any(),
-		datec: z.number(),
-		date_read: z.string(),
-		date_last_msg_sent: z.string(),
-		date_close: z.string(),
-		notify_tiers_at_create: z.any(),
-		email_msgid: z.any(),
-		email_date: z.string(),
-		ip: z.any(),
-		lines: z.any(),
-		id: z.string(),
-		entity: z.string(),
-		import_key: z.any(),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref: z.string(),
-		state_id: z.any(),
-		region_id: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		date_creation: z.number(),
-		date_validation: z.string(),
-		date_modification: z.number(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.number(),
-		socid: z.any(),
-		tms: z.number(),
+/**
+ * Zod schema for Dolibarr Ticket object.
+ *
+ * Based on htdocs/ticket/class/ticket.class.php — Ticket::fetch()
+ * and htdocs/ticket/class/api_tickets.class.php — _cleanObjectDatas()
+ *
+ * Ticket API removes: ref_ext, statut, note_public, note_private, contact_id,
+ * country_id, country_code, fk_account, canvas, total_*, multicurrency_*,
+ * name, lastname, firstname, civility_id
+ */
+export const TicketSchema = CommonObjectSchema.omit({
+	ref_ext: true,
+	statut: true,
+	note_public: true,
+	note_private: true,
+	contact_id: true,
+	country_id: true,
+	country_code: true,
+	fk_account: true,
+	canvas: true,
+	total_ht: true,
+	total_tva: true,
+	total_localtax1: true,
+	total_localtax2: true,
+	total_ttc: true,
+	multicurrency_code: true,
+	multicurrency_tx: true,
+	multicurrency_total_ht: true,
+	multicurrency_total_tva: true,
+	multicurrency_total_ttc: true,
+	name: true,
+	lastname: true,
+	firstname: true,
+	civility_id: true,
+})
+	.extend({
+		// ── Ticket identifiers ──
+		/** @type string — Tracking ID (unique public reference) */
+		track_id: z.string().nullable(),
+		/** @type int|string — Thirdparty ID (fk_soc) */
+		fk_soc: numstr.nullable(),
+		/** @type int|string — Thirdparty ID (alias) */
+		socid: numstr.nullable(),
+		/** @type int|string — Contract ID (fk_contract) */
+		fk_contract: numstr.nullable(),
+
+		// ── Ticket info ──
+		/** @type string — Origin email address */
+		origin_email: z.string().nullable(),
+		/** @type string — Origin reply-to email */
+		origin_replyto: z.string().nullable(),
+		/** @type string — Origin email references header */
+		origin_references: z.string().nullable(),
+		/** @type int|string — Creator user ID */
+		fk_user_create: numstr.nullable(),
+		/** @type int|string — Assigned user ID */
+		fk_user_assign: numstr.nullable(),
+		/** @type string — Assigned user name (API-added) */
+		fk_user_assign_string: z.string().nullable(),
+		/** @type string — Ticket subject */
+		subject: z.string().nullable(),
+		/** @type string — Ticket message content */
+		message: z.string().nullable(),
+		/** @type int|string — Status (fk_statut: 0=unread, 1=read, 3=answered, 5=assigned, 6=in-progress, 8=closed, 9=deleted) */
+		fk_statut: numstr.nullable(),
+		/** @type int|string — Resolution code */
+		resolution: numstr.nullable(),
+		/** @type int|string — Progress percentage */
+		progress: numstr.nullable(),
+		/** @type string — Timing info */
+		timing: z.string().nullable(),
+
+		// ── Ticket dictionary references ──
+		/** @type string — Ticket type code */
+		type_code: z.string().nullable(),
+		/** @type string — Ticket category code */
+		category_code: z.string().nullable(),
+		/** @type string — Ticket severity code */
+		severity_code: z.string().nullable(),
+		/** @type string — Ticket type label (from join) */
+		type_label: z.string().nullable(),
+		/** @type string — Ticket category label (from join) */
+		category_label: z.string().nullable(),
+		/** @type string — Ticket severity label (from join) */
+		severity_label: z.string().nullable(),
+
+		// ── Email & IP ──
+		/** @type string — Email message ID header */
+		email_msgid: z.string().nullable(),
+		/** @type int|string — Email date (timestamp) */
+		email_date: numstr.nullable(),
+		/** @type string — Creator IP address */
+		ip: z.string().nullable(),
+		/** @type int|string — Notify thirdparty at creation (0=no, 1=yes) */
+		notify_tiers_at_create: numstr.nullable(),
+
+		// ── Dates ──
+		/** @type int|string — Creation date (timestamp) */
+		datec: numstr.nullable(),
+		/** @type int|string — First read date (timestamp) */
+		date_read: numstr.nullable(),
+		/** @type int|string — Last message sent date (timestamp) */
+		date_last_msg_sent: numstr.nullable(),
+		/** @type int|string — Close date (timestamp) */
+		date_close: numstr.nullable(),
+		/** @type int|string — Last modification timestamp */
+		tms: numstr.nullable(),
+
+		// ── Extra ──
+		/** @type Record<string,unknown> — Extra parameters (JSON decoded) */
+		extraparams: z.record(z.string(), z.unknown()).nullable(),
+		/** @type object[] — Ticket lines */
+		lines: z.array(z.record(z.string(), z.unknown())).nullable(),
+		/** @type object[] — Ticket messages (API-added) */
+		messages: z.array(z.record(z.string(), z.unknown())).nullable(),
 	})
 	.partial()
 	.catchall(z.any())

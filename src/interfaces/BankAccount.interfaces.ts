@@ -1,99 +1,104 @@
-import { z } from "zod"
-import { BankAccountLineSchema } from "./BankAccountLine.interfaces.js"
+import { z } from "zod/v4"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
-export const BankAccountSchema = z
-	.object({
-		label: z.string(),
-		courant: z.string(),
-		type: z.string(),
-		bank: z.string(),
-		clos: z.string(),
-		rappro: z.string(),
-		url: z.any(),
-		code_banque: z.string(),
-		code_guichet: z.string(),
-		number: z.string(),
-		cle_rib: z.string(),
-		bic: z.string(),
-		iban: z.string(),
-		iban_prefix: z.any(),
-		domiciliation: z.string(),
-		pti_in_ctti: z.string(),
-		proprio: z.string(),
-		owner_address: z.string(),
-		state_id: z.any(),
+/**
+ * Schema for Dolibarr Bank Account (Account class).
+ *
+ * Extends CommonObjectSchema — no fields omitted since the BankAccounts API
+ * `_cleanObjectDatas` override only removes `$rowid` beyond parent cleanup.
+ *
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/compta/bank/class/account.class.php
+ * @see https://github.com/Dolibarr/dolibarr/blob/22.0.4/htdocs/compta/bank/class/api_bankaccounts.class.php
+ */
+export const BankAccountSchema = CommonObjectSchema
+	.extend({
+		// ── Bank account info ──
+		/** @type string — Account label */
+		label: z.string().nullable(),
+		/** @type int — Bank account type (deprecated, use type) */
+		courant: numstr.nullable(),
+		/** @type int|string — Bank account type (TYPE_SAVINGS=0, TYPE_CURRENT=1, TYPE_CASH=2) */
+		type: numstr.nullable(),
+		/** @type string — Bank name */
+		bank: z.string().nullable(),
+		/** @type int — Status closed (deprecated, use status) */
+		clos: numstr.nullable(),
+		/** @type int — Conciliation enabled (1=yes) */
+		rappro: numstr.nullable(),
+		/** @type string — Webpage URL */
+		url: z.string().nullable(),
+		/** @type string — Bank code */
+		code_banque: z.string().nullable(),
+		/** @type string — Branch code */
+		code_guichet: z.string().nullable(),
+		/** @type string — Account number */
+		number: z.string().nullable(),
+		/** @type string — RIB control key */
+		cle_rib: z.string().nullable(),
+		/** @type string — BIC/Swift code */
+		bic: z.string().nullable(),
+		/** @type string — IBAN number */
+		iban: z.string().nullable(),
+		/** @type string — IBAN (deprecated, use iban) */
+		iban_prefix: z.string().nullable(),
+		/** @type string — Bank address (deprecated, use address) */
+		domiciliation: z.string().nullable(),
+		/** @type string — Bank address */
+		address: z.string().nullable(),
+		/** @type int — XML SEPA PmtTpInf in CdtTrfTxInf */
+		pti_in_ctti: numstr.nullable(),
+		/** @type string — Account holder name (deprecated, use owner_name) */
+		proprio: z.string().nullable(),
+		/** @type string — Account holder name */
+		owner_name: z.string().nullable(),
+		/** @type string — Account holder address */
+		owner_address: z.string().nullable(),
+		/** @type string — Account holder zip */
+		owner_zip: z.string().nullable(),
+		/** @type string — Account holder town */
+		owner_town: z.string().nullable(),
+		/** @type int — Account holder country ID */
+		owner_country_id: numstr.nullable(),
+		/** @type string — Account holder country code */
+		owner_country_code: z.string().nullable(),
+		/** @type string — Notes/comment */
+		comment: z.string().nullable(),
+		/** @type string — Creditor Identifier (CI) for direct debit */
+		ics: z.string().nullable(),
+		/** @type string — Creditor Identifier for bank transfer */
+		ics_transfer: z.string().nullable(),
+
+		// ── Bank account type library (sequential int keys → JSON array) ──
+		/** @type string[] — Translated account type labels [SAVINGS, CURRENT, CASH] */
 		type_lib: z.array(z.string()),
-		status: z.array(z.string()),
-		account_number: z.string(),
-		fk_accountancy_journal: z.any(),
-		accountancy_journal: z.any(),
-		currency_code: z.string(),
-		account_currency_code: z.string(),
-		min_allowed: z.string(),
-		min_desired: z.string(),
-		comment: z.string(),
-		date_solde: z.any(),
-		ics: z.string(),
-		ics_transfer: z.string(),
-		id: z.string(),
-		entity: z.any(),
-		import_key: z.any(),
-		array_options: z.array(z.any()),
-		array_languages: z.any(),
-		contacts_ids: z.any(),
-		linked_objects: z.any(),
-		linkedObjectsIds: z.any(),
-		canvas: z.any(),
-		fk_project: z.any(),
-		contact_id: z.any(),
-		user: z.any(),
-		origin: z.any(),
-		origin_id: z.any(),
-		ref: z.string(),
-		ref_ext: z.any(),
-		statut: z.any(),
-		country_id: z.string(),
-		country_code: z.string(),
-		region_id: z.any(),
-		barcode_type: z.any(),
-		barcode_type_coder: z.any(),
-		mode_reglement_id: z.any(),
-		cond_reglement_id: z.any(),
-		demand_reason_id: z.any(),
-		transport_mode_id: z.any(),
-		shipping_method_id: z.any(),
-		model_pdf: z.any(),
-		last_main_doc: z.any(),
-		fk_bank: z.any(),
-		fk_account: z.any(),
-		note_public: z.any(),
-		note_private: z.any(),
-		total_ht: z.any(),
-		total_tva: z.any(),
-		total_localtax1: z.any(),
-		total_localtax2: z.any(),
-		total_ttc: z.any(),
-		lines: z.array(BankAccountLineSchema),
-		name: z.any(),
-		lastname: z.any(),
-		firstname: z.any(),
-		civility_id: z.any(),
-		date_creation: z.number(),
-		date_validation: z.any(),
-		date_modification: z.any(),
-		date_cloture: z.any(),
-		user_author: z.any(),
-		user_creation: z.any(),
-		user_creation_id: z.any(),
-		user_valid: z.any(),
-		user_validation: z.any(),
-		user_validation_id: z.any(),
-		user_closing_id: z.any(),
-		user_modification: z.any(),
-		user_modification_id: z.any(),
-		specimen: z.number(),
-		solde: z.number(),
-		date_update: z.number(),
+
+		// ── Currency ──
+		/** @type string — Currency code (e.g. 'EUR') */
+		currency_code: z.string().nullable(),
+		/** @type string — Currency code (deprecated, use currency_code) */
+		account_currency_code: z.string().nullable(),
+
+		// ── Accounting ──
+		/** @type string — Accountancy code */
+		account_number: z.string().nullable(),
+		/** @type int — Accountancy journal ID */
+		fk_accountancy_journal: numstr.nullable(),
+		/** @type string — Accountancy journal code */
+		accountancy_journal: z.string().nullable(),
+
+		// ── Limits ──
+		/** @type float — Authorized minimum balance */
+		min_allowed: numstr.nullable(),
+		/** @type float — Desired minimum balance */
+		min_desired: numstr.nullable(),
+
+		// ── Balance ──
+		/** @type int — Date of initial balance */
+		date_solde: numstr.nullable(),
+		/** @type float — Balance (deprecated, use balance) */
+		solde: numstr.nullable(),
+		/** @type float — Balance */
+		balance: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())
