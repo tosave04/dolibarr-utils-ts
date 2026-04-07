@@ -26,9 +26,9 @@ export const SupplierInvoiceSchema = CommonObjectSchema.extend({
 	/** @type string — Supplier reference */
 	ref_supplier: z.string().nullable(),
 	/** @type int — Invoice type (0=standard, 1=replacement, 2=credit note, 3=deposit) */
-	type: z.number().nullable(),
+	type: numstr.nullable(),
 	/** @type int — Invoice subtype */
-	subtype: z.number().nullable(),
+	subtype: numstr.nullable(),
 	/** @type int — Thirdparty ID (fk_soc) */
 	socid: numstr.nullable(),
 	/** @type string — Invoice label (deprecated, use label) */
@@ -52,21 +52,21 @@ export const SupplierInvoiceSchema = CommonObjectSchema.extend({
 
 	// ── Source & related ──
 	/** @type int — Source invoice ID (replacement/credit note) */
-	fk_facture_source: z.number().nullable(),
+	fk_facture_source: numstr.nullable(),
 	/** @type int<0,1> — VAT reverse charge flag */
 	vat_reverse_charge: numstr.nullable(),
 	/** @type int — Recurring invoice source ID */
-	fk_fac_rec_source: z.number().nullable(),
+	fk_fac_rec_source: numstr.nullable(),
 
 	// ── User ──
 	/** @type int — Author user ID (deprecated, use user_creation_id) */
-	author: z.number().nullable(),
+	author: numstr.nullable(),
 	/** @type int — Validated by user ID */
-	fk_user_valid: z.number().nullable(),
+	fk_user_valid: numstr.nullable(),
 
 	// ── Payment terms ──
 	/** @type int — Payment condition ID */
-	cond_reglement_id: z.number().nullable(),
+	cond_reglement_id: numstr.nullable(),
 	/** @type string — Payment condition code */
 	cond_reglement_code: z.string().nullable(),
 	/** @type string — Payment condition label (deprecated) */
@@ -76,7 +76,7 @@ export const SupplierInvoiceSchema = CommonObjectSchema.extend({
 	/** @type string — Payment condition text for documents */
 	cond_reglement_doc: z.string().nullable(),
 	/** @type int — Payment mode ID */
-	mode_reglement_id: z.number().nullable(),
+	mode_reglement_id: numstr.nullable(),
 	/** @type string — Payment mode code */
 	mode_reglement_code: z.string().nullable(),
 	/** @type string — Payment mode label (deprecated) */
@@ -96,11 +96,11 @@ export const SupplierInvoiceSchema = CommonObjectSchema.extend({
 
 	// ── Transport ──
 	/** @type int — Transport mode ID (fk_transport_mode) */
-	transport_mode_id: z.number().nullable(),
+	transport_mode_id: numstr.nullable(),
 
 	// ── Incoterms (CommonIncoterm trait) ──
 	/** @type int — Incoterm ID */
-	fk_incoterms: z.number().nullable(),
+	fk_incoterms: numstr.nullable(),
 	/** @type string — Incoterm location */
 	location_incoterms: z.string().nullable(),
 	/** @type string — Incoterm label (from c_incoterms join) */
@@ -108,7 +108,7 @@ export const SupplierInvoiceSchema = CommonObjectSchema.extend({
 
 	// ── Multicurrency ──
 	/** @type int — Multicurrency ID */
-	fk_multicurrency: z.number().nullable(),
+	fk_multicurrency: numstr.nullable(),
 
 	// ── Extra data ──
 	/** @type array — Extra parameters (JSON decoded from DB) */

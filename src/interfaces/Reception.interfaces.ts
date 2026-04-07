@@ -24,7 +24,7 @@ export const ReceptionSchema = CommonObjectSchema.extend({
 	/** @type string — Supplier reference */
 	ref_supplier: z.string().nullable(),
 	/** @type int — Warehouse ID */
-	entrepot_id: z.number().nullable(),
+	entrepot_id: numstr.nullable(),
 	/** @type string — Tracking number */
 	tracking_number: z.string().nullable(),
 	/** @type string — Tracking URL (may contain HTML <a>) */
@@ -46,7 +46,7 @@ export const ReceptionSchema = CommonObjectSchema.extend({
 
 	// ── User ──
 	/** @type int — Author user ID (fk_user_author) */
-	user_author_id: z.number().nullable(),
+	user_author_id: numstr.nullable(),
 
 	// ── Measurements ──
 	/** @type float|string — Weight (DB value) */
@@ -54,27 +54,27 @@ export const ReceptionSchema = CommonObjectSchema.extend({
 	/** @type float|string — True weight (display value) */
 	trueWeight: numstr.nullable(),
 	/** @type int — Weight units */
-	weight_units: z.number().nullable(),
+	weight_units: numstr.nullable(),
 	/** @type float|string — True width */
 	trueWidth: numstr.nullable(),
 	/** @type int — Width units (= size_units) */
-	width_units: z.number().nullable(),
+	width_units: numstr.nullable(),
 	/** @type float|string — True height */
 	trueHeight: numstr.nullable(),
 	/** @type int — Height units (= size_units) */
-	height_units: z.number().nullable(),
+	height_units: numstr.nullable(),
 	/** @type float|string — True depth */
 	trueDepth: numstr.nullable(),
 	/** @type int — Depth units (= size_units) */
-	depth_units: z.number().nullable(),
+	depth_units: numstr.nullable(),
 	/** @type string — Denormalized size string (DepthxWidthxHeight) */
 	trueSize: z.string().nullable(),
 	/** @type int — Size units */
-	size_units: z.number().nullable(),
+	size_units: numstr.nullable(),
 
 	// ── Incoterms (CommonIncoterm trait) ──
 	/** @type int — Incoterm ID */
-	fk_incoterms: z.number().nullable(),
+	fk_incoterms: numstr.nullable(),
 	/** @type string — Incoterm location */
 	location_incoterms: z.string().nullable(),
 	/** @type string — Incoterm label */

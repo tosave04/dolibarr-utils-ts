@@ -30,21 +30,21 @@ export const ShipmentLineSchema = z
 		/** @type string — Origin type (e.g. 'orderline') */
 		fk_origin: z.string().nullable(),
 		/** @type int — Source element ID */
-		fk_element: z.number().nullable(),
+		fk_element: numstr.nullable(),
 		/** @type int — Alias for fk_element */
-		origin_id: z.number().nullable(),
+		origin_id: numstr.nullable(),
 		/** @type int — Source element detail ID */
-		fk_elementdet: z.number().nullable(),
+		fk_elementdet: numstr.nullable(),
 		/** @type int — Alias for fk_elementdet */
-		origin_line_id: z.number().nullable(),
+		origin_line_id: numstr.nullable(),
 		/** @type string — Element type */
 		element_type: z.string().nullable(),
 		/** @type int — Parent shipment ID */
-		fk_expedition: z.number().nullable(),
+		fk_expedition: numstr.nullable(),
 
 		// ── Warehouse & quantities ──
 		/** @type int — Warehouse ID */
-		entrepot_id: z.number().nullable(),
+		entrepot_id: numstr.nullable(),
 		/** @type float|string — Quantity (= qty_shipped) */
 		qty: numstr.nullable(),
 		/** @type float|string — Quantity shipped */
@@ -56,7 +56,7 @@ export const ShipmentLineSchema = z
 
 		// ── Product info ──
 		/** @type int — Product ID */
-		fk_product: z.number().nullable(),
+		fk_product: numstr.nullable(),
 		/** @type int — Product type ID */
 		fk_product_type: numstr.nullable(),
 		/** @type int — Product type (0=product, 1=service) */
@@ -78,7 +78,7 @@ export const ShipmentLineSchema = z
 		/** @type int<0,1> — Product managed by batch/lot */
 		product_tobatch: numstr.nullable(),
 		/** @type int — Supplier price ID */
-		fk_fournprice: z.number().nullable(),
+		fk_fournprice: numstr.nullable(),
 
 		// ── Line description ──
 		/** @type string — Custom line label */
@@ -88,35 +88,35 @@ export const ShipmentLineSchema = z
 		/** @type string — Alias for description */
 		desc: z.string().nullable(),
 		/** @type int — Sort order */
-		rang: z.number().nullable(),
+		rang: numstr.nullable(),
 
 		// ── Measurements ──
 		/** @type float|string — Weight */
 		weight: numstr.nullable(),
 		/** @type int — Weight units */
-		weight_units: z.number().nullable(),
+		weight_units: numstr.nullable(),
 		/** @type float|string — Length */
 		length: numstr.nullable(),
 		/** @type int — Length units */
-		length_units: z.number().nullable(),
+		length_units: numstr.nullable(),
 		/** @type float|string — Width */
 		width: numstr.nullable(),
 		/** @type int — Width units */
-		width_units: z.number().nullable(),
+		width_units: numstr.nullable(),
 		/** @type float|string — Height */
 		height: numstr.nullable(),
 		/** @type int — Height units */
-		height_units: z.number().nullable(),
+		height_units: numstr.nullable(),
 		/** @type float|string — Surface */
 		surface: numstr.nullable(),
 		/** @type int — Surface units */
-		surface_units: z.number().nullable(),
+		surface_units: numstr.nullable(),
 		/** @type float|string — Volume */
 		volume: numstr.nullable(),
 		/** @type int — Volume units */
-		volume_units: z.number().nullable(),
+		volume_units: numstr.nullable(),
 		/** @type int — Unit ID (fk_unit) */
-		fk_unit: z.number().nullable(),
+		fk_unit: numstr.nullable(),
 
 		// ── Pricing ──
 		/** @type float|string — Buy price HT */
@@ -130,11 +130,11 @@ export const ShipmentLineSchema = z
 		/** @type float|string — Local tax 2 rate */
 		localtax2_tx: numstr.nullable(),
 		/** @type int — Info bits (line type flags) */
-		info_bits: z.number().nullable(),
+		info_bits: numstr.nullable(),
 		/** @type int — Special code */
-		special_code: z.number().nullable(),
+		special_code: numstr.nullable(),
 		/** @type int — Discount exception ID */
-		fk_remise_except: z.number().nullable(),
+		fk_remise_except: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int|string — Service start date */
@@ -144,7 +144,7 @@ export const ShipmentLineSchema = z
 
 		// ── Multicurrency ──
 		/** @type int — Multicurrency ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 		/** @type string — Currency code */
 		multicurrency_code: z.string().nullable(),
 		/** @type float|string — Multicurrency sub-price */

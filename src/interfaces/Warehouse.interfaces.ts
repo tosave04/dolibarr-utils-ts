@@ -1,5 +1,5 @@
 import { z } from "zod/v4"
-import { CommonObjectSchema } from "./CommonObject.interfaces.js"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
 /**
  * Zod schema for Dolibarr Warehouse (Entrepot) object.
@@ -28,7 +28,7 @@ export const WarehouseSchema = CommonObjectSchema.extend({
 	/** @type string — Town/city */
 	town: z.string().nullable(),
 	/** @type int — Region ID */
-	region_id: z.number().nullable(),
+	region_id: numstr.nullable(),
 
 	// ── Contact info ──
 	/** @type string — Phone number */
@@ -38,7 +38,7 @@ export const WarehouseSchema = CommonObjectSchema.extend({
 
 	// ── Links ──
 	/** @type int — Parent warehouse ID */
-	fk_parent: z.number().nullable(),
+	fk_parent: numstr.nullable(),
 })
 	.partial()
 	.catchall(z.any())

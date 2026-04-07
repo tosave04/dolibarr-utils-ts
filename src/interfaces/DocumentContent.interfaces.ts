@@ -1,4 +1,5 @@
 import { z } from "zod/v4"
+import { numstr } from "./CommonObject.interfaces"
 
 /**
  * Schema for document download content.
@@ -11,7 +12,7 @@ export const DocumentContentSchema = z
 		/** @type string — MIME content type */
 		"content-type": z.string().nullable(),
 		/** @type int — File size in bytes */
-		filesize: z.number().nullable(),
+		filesize: numstr.nullable(),
 		/** @type string — Base64 encoded file content */
 		content: z.string().nullable(),
 		/** @type string — Encoding type ("base64") */

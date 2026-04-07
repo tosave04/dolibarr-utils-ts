@@ -22,13 +22,13 @@ export const ShipmentSchema = CommonObjectSchema.omit({ canvas: true })
 	.extend({
 		// ── Shipment info ──
 		/** @type int — Thirdparty ID (fk_soc) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type string — Customer reference */
 		ref_customer: z.string().nullable(),
 		/** @type string — Deprecated, use ref_customer */
 		ref_client: z.string().nullable(),
 		/** @type int — Default warehouse ID */
-		entrepot_id: z.number().nullable(),
+		entrepot_id: numstr.nullable(),
 		/** @type string — Tracking number */
 		tracking_number: z.string().nullable(),
 		/** @type string — Tracking URL */
@@ -36,29 +36,29 @@ export const ShipmentSchema = CommonObjectSchema.omit({ canvas: true })
 		/** @type int<0,1> — 1 if billed */
 		billed: numstr.nullable(),
 		/** @type int — Shipping method ID (fk_shipping_method) */
-		shipping_method_id: z.number().nullable(),
+		shipping_method_id: numstr.nullable(),
 		/** @type string — Shipping method label (from c_shipment_mode join) */
 		shipping_method: z.string().nullable(),
 		/** @type int — Signed status */
-		signed_status: z.number().nullable(),
+		signed_status: numstr.nullable(),
 
 		// ── Measurements ──
 		/** @type float|string — True weight (display value) */
 		trueWeight: numstr.nullable(),
 		/** @type int — Weight units */
-		weight_units: z.number().nullable(),
+		weight_units: numstr.nullable(),
 		/** @type float|string — True width */
 		trueWidth: numstr.nullable(),
 		/** @type int — Width units (= size_units in DB) */
-		width_units: z.number().nullable(),
+		width_units: numstr.nullable(),
 		/** @type float|string — True height */
 		trueHeight: numstr.nullable(),
 		/** @type int — Height units (= size_units in DB) */
-		height_units: z.number().nullable(),
+		height_units: numstr.nullable(),
 		/** @type float|string — True depth */
 		trueDepth: numstr.nullable(),
 		/** @type int — Depth units (= size_units in DB) */
-		depth_units: z.number().nullable(),
+		depth_units: numstr.nullable(),
 		/** @type string — Denormalized size string (DepthxWidthxHeight) */
 		trueSize: z.string().nullable(),
 		/** @type int|string — Size units */
@@ -78,13 +78,13 @@ export const ShipmentSchema = CommonObjectSchema.omit({ canvas: true })
 
 		// ── User ──
 		/** @type int — Author user ID (from fk_user_author) */
-		user_author_id: z.number().nullable(),
+		user_author_id: numstr.nullable(),
 		/** @type int — Author user FK (raw DB column) */
-		fk_user_author: z.number().nullable(),
+		fk_user_author: numstr.nullable(),
 
 		// ── Incoterms (CommonIncoterm trait) ──
 		/** @type int — Incoterm ID */
-		fk_incoterms: z.number().nullable(),
+		fk_incoterms: numstr.nullable(),
 		/** @type string — Incoterm location */
 		location_incoterms: z.string().nullable(),
 		/** @type string — Incoterm label (from c_incoterms join) */
@@ -92,7 +92,7 @@ export const ShipmentSchema = CommonObjectSchema.omit({ canvas: true })
 
 		// ── Multicurrency ──
 		/** @type int — Multicurrency ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 
 		// ── Lines ──
 		/** @type ExpeditionLigne[] — Shipment lines */

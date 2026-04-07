@@ -28,7 +28,7 @@ export const TaskSchema = CommonObjectSchema.omit({
 })
 	.extend({
 		/** @type int — Parent task ID (0 = root) */
-		fk_task_parent: z.number().nullable(),
+		fk_task_parent: numstr.nullable(),
 		/** @type string — Task label */
 		label: z.string().nullable(),
 		/** @type string — Task description */
@@ -44,17 +44,17 @@ export const TaskSchema = CommonObjectSchema.omit({
 		/** @type int|string — End date */
 		date_end: numstr.nullable(),
 		/** @type int — Validation user ID */
-		fk_user_valid: z.number().nullable(),
+		fk_user_valid: numstr.nullable(),
 		/** @type float|string — Progress percentage (0-100) */
 		progress: numstr.nullable(),
 		/** @type float|string — Budget amount */
 		budget_amount: numstr.nullable(),
 		/** @type int — Priority level */
-		priority: z.number().nullable(),
+		priority: numstr.nullable(),
 		/** @type int — Rank/order */
-		rang: z.number().nullable(),
+		rang: numstr.nullable(),
 		/** @type int — Billable flag (0=no, 1=yes) */
-		billable: z.number().nullable(),
+		billable: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

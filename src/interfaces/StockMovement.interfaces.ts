@@ -44,9 +44,9 @@ export const StockMovementSchema = CommonObjectSchema.omit({
 	.extend({
 		// ── Movement info ──
 		/** @type int — Product ID (fk_product) */
-		product_id: z.number().nullable(),
+		product_id: numstr.nullable(),
 		/** @type int — Warehouse ID (fk_entrepot) */
-		warehouse_id: z.number().nullable(),
+		warehouse_id: numstr.nullable(),
 		/** @type float|string — Quantity moved */
 		qty: numstr.nullable(),
 		/** @type int|string — Movement type (0=entry, 1=exit, 2=transfer, 3=produced) */
@@ -74,11 +74,11 @@ export const StockMovementSchema = CommonObjectSchema.omit({
 
 		// ── User ──
 		/** @type int — Author user ID */
-		fk_user_author: z.number().nullable(),
+		fk_user_author: numstr.nullable(),
 
 		// ── Origin (deprecated) ──
 		/** @type int — Deprecated, use origin_id */
-		fk_origin: z.number().nullable(),
+		fk_origin: numstr.nullable(),
 		/** @type string — Deprecated, use origin_type */
 		origintype: z.string().nullable(),
 	})

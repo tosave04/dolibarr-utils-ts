@@ -1,5 +1,5 @@
 import { z } from "zod/v4"
-import { CommonObjectSchema } from "./CommonObject.interfaces.js"
+import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 
 /**
  * Zod schema for Dolibarr KnowledgeRecord object (v22.0.4).
@@ -23,9 +23,9 @@ export const KnowledgeRecordSchema = CommonObjectSchema.omit({ canvas: true })
 
 		// ── Relations ──
 		/** @type int — Ticket category ID (fk to c_ticket_category) */
-		fk_c_ticket_category: z.number().nullable(),
+		fk_c_ticket_category: numstr.nullable(),
 		/** @type int — Validation user ID */
-		fk_user_valid: z.number().nullable(),
+		fk_user_valid: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

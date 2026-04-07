@@ -39,11 +39,11 @@ export const MemberSchema = CommonObjectSchema.omit({
 		/** @type string — Nature: 'phy' (physical person) or 'mor' (moral/company) */
 		morphy: z.string().nullable(),
 		/** @type int — Member type ID (fk_adherent_type) */
-		typeid: z.number().nullable(),
+		typeid: numstr.nullable(),
 		/** @type string|null — Member type label (from JOIN adherent_type) */
 		type: z.string().nullable(),
 		/** @type int — Whether member type requires subscription (0=no, 1=yes) */
-		need_subscription: z.number().nullable(),
+		need_subscription: numstr.nullable(),
 
 		// ── Identity ──
 		/** @type string — Translated civility label (differs from civility_id/civility_code in CommonObject) */
@@ -63,9 +63,9 @@ export const MemberSchema = CommonObjectSchema.omit({
 		/** @type string|null — Company name */
 		company: z.string().nullable(),
 		/** @type int — Thirdparty ID (deprecated, use socid) */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type int — Thirdparty ID */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Address (from CommonPeople trait, not in CommonObject) ──
 		/** @type string — Postal address */
@@ -105,7 +105,7 @@ export const MemberSchema = CommonObjectSchema.omit({
 
 		// ── User link ──
 		/** @type int|null — Linked user ID (from llx_user.fk_member) */
-		user_id: z.number().nullable(),
+		user_id: numstr.nullable(),
 		/** @type string|null — Linked user login (from JOIN llx_user) */
 		user_login: z.string().nullable(),
 
@@ -150,9 +150,9 @@ export interface Member extends z.infer<typeof MemberSchema> {}
 export const MemberTypeSchema = z
 	.object({
 		/** @type int — Member type ID (rowid) */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Entity (multicompany) */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Member type label */
 		label: z.string().nullable(),
 		/** @type string — Nature: 'phy', 'mor' or empty (both) */

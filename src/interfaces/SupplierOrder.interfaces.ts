@@ -20,9 +20,9 @@ import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
 export const SupplierOrderSchema = CommonObjectSchema.extend({
 	// ── Thirdparty ──
 	/** @type int — Thirdparty ID (fk_soc) */
-	socid: z.number().nullable(),
+	socid: numstr.nullable(),
 	/** @type int — Supplier ID (= socid alias) */
-	fourn_id: z.number().nullable(),
+	fourn_id: numstr.nullable(),
 
 	// ── Supplier reference ──
 	/** @type string — Supplier order reference */
@@ -30,11 +30,11 @@ export const SupplierOrderSchema = CommonObjectSchema.extend({
 
 	// ── Status ──
 	/** @type int — Billed flag (0=not billed, 1=billed) */
-	billed: z.number().nullable(),
+	billed: numstr.nullable(),
 
 	// ── Payment terms ──
 	/** @type int — Payment condition ID (fk_cond_reglement) */
-	cond_reglement_id: z.number().nullable(),
+	cond_reglement_id: numstr.nullable(),
 	/** @type string — Payment condition code */
 	cond_reglement_code: z.string().nullable(),
 	/** @type string — Payment condition label */
@@ -42,7 +42,7 @@ export const SupplierOrderSchema = CommonObjectSchema.extend({
 	/** @type string — Payment condition label for documents */
 	cond_reglement_doc: z.string().nullable(),
 	/** @type int — Payment mode ID (fk_mode_reglement) */
-	mode_reglement_id: z.number().nullable(),
+	mode_reglement_id: numstr.nullable(),
 	/** @type string — Payment mode code */
 	mode_reglement_code: z.string().nullable(),
 
@@ -68,19 +68,19 @@ export const SupplierOrderSchema = CommonObjectSchema.extend({
 
 	// ── Source ──
 	/** @type int — Order source (42=replenishment) */
-	source: z.number().nullable(),
+	source: numstr.nullable(),
 
 	// ── User references (SupplierOrder-specific) ──
 	/** @type int — Author user ID (fk_user_author) */
-	user_author_id: z.number().nullable(),
+	user_author_id: numstr.nullable(),
 	/** @type int — First approver user ID (fk_user_approve) */
-	user_approve_id: z.number().nullable(),
+	user_approve_id: numstr.nullable(),
 	/** @type int — Second approver user ID (fk_user_approve2) */
-	user_approve_id2: z.number().nullable(),
+	user_approve_id2: numstr.nullable(),
 
 	// ── Ordering method ──
 	/** @type int — Input/ordering method ID (fk_input_method) */
-	methode_commande_id: z.number().nullable(),
+	methode_commande_id: numstr.nullable(),
 	/** @type string — Input/ordering method label */
 	methode_commande: z.string().nullable(),
 
@@ -90,7 +90,7 @@ export const SupplierOrderSchema = CommonObjectSchema.extend({
 
 	// ── Incoterms ──
 	/** @type int — Incoterm record ID */
-	fk_incoterms: z.number().nullable(),
+	fk_incoterms: numstr.nullable(),
 	/** @type string — Incoterm label (from join) */
 	label_incoterms: z.string().nullable(),
 	/** @type string — Incoterm location */
@@ -98,7 +98,7 @@ export const SupplierOrderSchema = CommonObjectSchema.extend({
 
 	// ── Multicurrency (SupplierOrder-specific) ──
 	/** @type int — Multicurrency record ID */
-	fk_multicurrency: z.number().nullable(),
+	fk_multicurrency: numstr.nullable(),
 
 	// ── Lines ──
 	/** @type CommandeFournisseurLigne[] — Order lines */

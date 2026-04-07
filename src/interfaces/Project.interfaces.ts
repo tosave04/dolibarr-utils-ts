@@ -32,17 +32,17 @@ export const ProjectSchema = CommonObjectSchema.omit({
 		/** @type string — Project description */
 		description: z.string().nullable(),
 		/** @type int — Thirdparty ID (fk_soc) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type string — Thirdparty name (populated in some contexts) */
 		thirdparty_name: z.string().nullable(),
 		/** @type int<0,1> — 1 = public project, 0 = private */
-		public: z.number().nullable(),
+		public: numstr.nullable(),
 
 		// ── User references (Project-specific) ──
 		/** @type int — Creator user ID */
-		user_author_id: z.number().nullable(),
+		user_author_id: numstr.nullable(),
 		/** @type int — User who closed the project */
-		fk_user_close: z.number().nullable(),
+		fk_user_close: numstr.nullable(),
 
 		// ── Opportunity ──
 		/** @type int — Opportunity status (fk_opp_status value) */
@@ -50,7 +50,7 @@ export const ProjectSchema = CommonObjectSchema.omit({
 		/** @type string — Opportunity status code */
 		opp_status_code: z.string().nullable(),
 		/** @type int — Opportunity status FK (llx_c_lead_status) */
-		fk_opp_status: z.number().nullable(),
+		fk_opp_status: numstr.nullable(),
 		/** @type float|string — Opportunity amount */
 		opp_amount: numstr.nullable(),
 		/** @type float|string — Opportunity probability (%) */
@@ -62,17 +62,17 @@ export const ProjectSchema = CommonObjectSchema.omit({
 
 		// ── Usage flags ──
 		/** @type int — Use opportunity tracking */
-		usage_opportunity: z.number().nullable(),
+		usage_opportunity: numstr.nullable(),
 		/** @type int — Use task tracking */
-		usage_task: z.number().nullable(),
+		usage_task: numstr.nullable(),
 		/** @type int — Bill time spent on tasks */
-		usage_bill_time: z.number().nullable(),
+		usage_bill_time: numstr.nullable(),
 		/** @type int — Use event organization */
-		usage_organize_event: z.number().nullable(),
+		usage_organize_event: numstr.nullable(),
 		/** @type int — Allow unknown people to suggest conferences */
-		accept_conference_suggestions: z.number().nullable(),
+		accept_conference_suggestions: numstr.nullable(),
 		/** @type int — Allow unknown people to suggest booths */
-		accept_booth_suggestions: z.number().nullable(),
+		accept_booth_suggestions: numstr.nullable(),
 		/** @type float|string — Event registration price */
 		price_registration: numstr.nullable(),
 		/** @type float|string — Event booth price */

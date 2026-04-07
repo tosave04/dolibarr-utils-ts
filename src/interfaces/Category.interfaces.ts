@@ -33,7 +33,7 @@ export const CategorySchema = CommonObjectSchema.omit({
 })
 	.extend({
 		/** @type int — Parent category ID (0=root) */
-		fk_parent: z.number().nullable(),
+		fk_parent: numstr.nullable(),
 		/** @type string — Category label */
 		label: z.string().nullable(),
 		/** @type string — Category description */
@@ -41,9 +41,9 @@ export const CategorySchema = CommonObjectSchema.omit({
 		/** @type string — Category color (hex without #) */
 		color: z.string().nullable(),
 		/** @type int — Display position */
-		position: z.number().nullable(),
+		position: numstr.nullable(),
 		/** @type int — Visibility (1=visible, 0=hidden) */
-		visible: z.number().nullable(),
+		visible: numstr.nullable(),
 		/** @type int|string — Category type (0=product, 1=supplier, 2=customer, 3=member, 4=contact, 5=account, 6=project, 7=user, 8=bank_account, 9=bank_line, 10=warehouse, 11=ticket, 12=knowledgemanagement) */
 		type: numstr.nullable(),
 		/** @type Categorie[] — Child categories (populated by get_filles) */

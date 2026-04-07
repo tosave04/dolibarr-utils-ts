@@ -49,15 +49,15 @@ export const DonationSchema = CommonObjectSchema
 
 		// ── Third-party link ──
 		/** @type int — Thirdparty ID */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Payment ──
 		/** @type int — Payment type ID (fk_typepayment) */
-		fk_typepayment: z.number().nullable(),
+		fk_typepayment: numstr.nullable(),
 		/** @type int — Payment mode ID (default 0) */
 		modepaymentid: numstr.nullable(),
 		/** @type int — Payment mode ID (from fk_payment column) */
-		mode_reglement_id: z.number().nullable(),
+		mode_reglement_id: numstr.nullable(),
 		/** @type string — Payment mode code (from JOIN c_paiement) */
 		mode_reglement_code: z.string().nullable(),
 		/** @type string — Payment mode label (from JOIN c_paiement) */

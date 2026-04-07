@@ -27,7 +27,7 @@ export const SupplierProposalSchema = CommonObjectSchema.omit({
 	.extend({
 		// ── Thirdparty ──
 		/** @type int — Thirdparty / supplier ID (fk_soc) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Supplier references ──
 		/** @type string — Supplier reference (deprecated, use ref_supplier) */
@@ -43,27 +43,27 @@ export const SupplierProposalSchema = CommonObjectSchema.omit({
 
 		// ── User references ──
 		/** @type int — Author user ID (fk_user_author) */
-		user_author_id: z.number().nullable(),
+		user_author_id: numstr.nullable(),
 
 		// ── Payment terms ──
 		/** @type int — Payment condition ID */
-		cond_reglement_id: z.number().nullable(),
+		cond_reglement_id: numstr.nullable(),
 		/** @type string — Payment condition code */
 		cond_reglement_code: z.string().nullable(),
 		/** @type string — Payment condition label for document */
 		cond_reglement_doc: z.string().nullable(),
 		/** @type int — Payment mode ID */
-		mode_reglement_id: z.number().nullable(),
+		mode_reglement_id: numstr.nullable(),
 		/** @type string — Payment mode code */
 		mode_reglement_code: z.string().nullable(),
 
 		// ── Shipping ──
 		/** @type int|null — Shipping method ID */
-		shipping_method_id: z.number().nullable(),
+		shipping_method_id: numstr.nullable(),
 
 		// ── Multicurrency ──
 		/** @type int — Multicurrency record ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 
 		// ── Lines ──
 		/** @type SupplierProposalLine[] — Proposal lines */

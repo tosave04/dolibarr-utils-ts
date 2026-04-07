@@ -1,4 +1,5 @@
 import { z } from "zod/v4"
+import { numstr } from "./CommonObject.interfaces"
 
 /**
  * Schema for sales representative returned by Societe::getSalesRepresentatives().
@@ -7,7 +8,7 @@ import { z } from "zod/v4"
 export const RepresentativeSchema = z
 	.object({
 		/** @type int — User ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type string — Last name */
 		lastname: z.string().nullable(),
 		/** @type string — First name */
@@ -31,7 +32,7 @@ export const RepresentativeSchema = z
 		/** @type int — Status (0=disabled, 1=enabled) */
 		status: z.number().nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Login */
 		login: z.string().nullable(),
 		/** @type string — Photo filename */

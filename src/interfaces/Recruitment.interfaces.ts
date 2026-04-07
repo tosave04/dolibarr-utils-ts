@@ -20,7 +20,7 @@ export const JobPositionSchema = CommonObjectSchema.extend({
 	/** @type string — Job label */
 	label: z.string().nullable(),
 	/** @type int — Number of employees expected */
-	qty: z.number().nullable(),
+	qty: numstr.nullable(),
 	/** @type string — HTML description */
 	description: z.string().nullable(),
 	/** @type int|string — Expected date */
@@ -30,15 +30,15 @@ export const JobPositionSchema = CommonObjectSchema.extend({
 
 	// ── Links ──
 	/** @type int — Thirdparty ID (workplace) */
-	fk_soc: z.number().nullable(),
+	fk_soc: numstr.nullable(),
 	/** @type int — Establishment ID */
-	fk_establishment: z.number().nullable(),
+	fk_establishment: numstr.nullable(),
 	/** @type int — Recruiter user ID */
-	fk_user_recruiter: z.number().nullable(),
+	fk_user_recruiter: numstr.nullable(),
 	/** @type string — Recruiter email */
 	email_recruiter: z.string().nullable(),
 	/** @type int — Supervisor (future manager) user ID */
-	fk_user_supervisor: z.number().nullable(),
+	fk_user_supervisor: numstr.nullable(),
 })
 	.partial()
 	.catchall(z.any())
@@ -62,7 +62,7 @@ export interface JobPosition extends z.infer<typeof JobPositionSchema> {}
 export const CandidatureSchema = CommonObjectSchema.extend({
 	// ── Candidature info ──
 	/** @type int — Related job position ID */
-	fk_recruitmentjobposition: z.number().nullable(),
+	fk_recruitmentjobposition: numstr.nullable(),
 	/** @type string — HTML description */
 	description: z.string().nullable(),
 
@@ -88,7 +88,7 @@ export const CandidatureSchema = CommonObjectSchema.extend({
 
 	// ── User link ──
 	/** @type int — Linked employee user ID */
-	fk_user: z.number().nullable(),
+	fk_user: numstr.nullable(),
 
 	// ── Misc ──
 	/** @type string — IP address used for creation (public submission) */

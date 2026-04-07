@@ -9,13 +9,13 @@ import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 export const BomLineSchema = z
 	.object({
 		/** @type int — Line ID */
-		id: z.number(),
+		id: numstr,
 		/** @type int — Parent BOM ID */
-		fk_bom: z.number(),
+		fk_bom: numstr,
 		/** @type int — Product ID */
-		fk_product: z.number(),
+		fk_product: numstr,
 		/** @type int — Child BOM ID (recursive BOM) */
-		fk_bom_child: z.number(),
+		fk_bom_child: numstr,
 		/** @type string — Line description */
 		description: z.string(),
 		/** @type float — Quantity */
@@ -27,13 +27,13 @@ export const BomLineSchema = z
 		/** @type float — Efficiency (0 to 1) */
 		efficiency: numstr,
 		/** @type int — Measuring unit ID */
-		fk_unit: z.number(),
+		fk_unit: numstr,
 		/** @type int — Position in list */
-		position: z.number(),
+		position: numstr,
 		/** @type string — Import key */
 		import_key: z.string(),
 		/** @type int — Default workstation ID */
-		fk_default_workstation: z.number(),
+		fk_default_workstation: numstr,
 		/** @type float — Total cost of line */
 		total_cost: numstr,
 		/** @type float — Unit cost */
@@ -84,7 +84,7 @@ export const BomSchema = CommonObjectSchema.omit({
 		/** @type string — BOM label */
 		label: z.string().nullable(),
 		/** @type int — BOM type (0=manufacturing, 1=disassemble) */
-		bomtype: z.number().nullable(),
+		bomtype: numstr.nullable(),
 		/** @type string — BOM description */
 		description: z.string().nullable(),
 		/** @type float — Quantity to produce */
@@ -94,9 +94,9 @@ export const BomSchema = CommonObjectSchema.omit({
 		/** @type float — Efficiency (0 to 1) */
 		efficiency: numstr.nullable(),
 		/** @type int — Product to produce ID */
-		fk_product: z.number().nullable(),
+		fk_product: numstr.nullable(),
 		/** @type int — Default warehouse ID */
-		fk_warehouse: z.number().nullable(),
+		fk_warehouse: numstr.nullable(),
 		/** @type int|string — Validation date timestamp */
 		date_valid: numstr.nullable(),
 		/** @type BomLine[] — BOM lines */

@@ -20,9 +20,9 @@ import { LinkedObjectsIdsSchema } from "./LinkedObjectsIds.interfaces.js"
 export const OrderSchema = CommonObjectSchema.extend({
 	// ── Thirdparty ──
 	/** @type int — Thirdparty ID (fk_soc) */
-	socid: z.number().nullable(),
+	socid: numstr.nullable(),
 	/** @type int — Contact ID */
-	contactid: z.number().nullable(),
+	contactid: numstr.nullable(),
 
 	// ── Customer reference ──
 	/** @type string — Customer ref (deprecated, use ref_customer) */
@@ -32,15 +32,15 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── Status ──
 	/** @type int — Billed flag (1=billed, 0=not billed) */
-	billed: z.number().nullable(),
+	billed: numstr.nullable(),
 	/** @type int — Draft flag */
-	brouillon: z.number().nullable(),
+	brouillon: numstr.nullable(),
 	/** @type int — Signed status (0=NoSignature, 1=SignedBySender, 2=SignedByReceiver, 9=SignedByAll) */
-	signed_status: z.number().nullable(),
+	signed_status: numstr.nullable(),
 
 	// ── Payment terms ──
 	/** @type int — Payment condition ID */
-	cond_reglement_id: z.number().nullable(),
+	cond_reglement_id: numstr.nullable(),
 	/** @type string — Payment condition code */
 	cond_reglement_code: z.string().nullable(),
 	/** @type string — Payment condition label */
@@ -50,7 +50,7 @@ export const OrderSchema = CommonObjectSchema.extend({
 	/** @type float|string — Deposit percent for payment terms */
 	deposit_percent: numstr.nullable(),
 	/** @type int — Payment mode ID */
-	mode_reglement_id: z.number().nullable(),
+	mode_reglement_id: numstr.nullable(),
 	/** @type string — Payment mode code */
 	mode_reglement_code: z.string().nullable(),
 	/** @type string — Payment mode label */
@@ -58,13 +58,13 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── Availability / Demand ──
 	/** @type int — Availability delivery time ID */
-	availability_id: z.number().nullable(),
+	availability_id: numstr.nullable(),
 	/** @type string — Availability delivery time code */
 	availability_code: z.string().nullable(),
 	/** @type string — Availability delivery time label */
 	availability: z.string().nullable(),
 	/** @type int — Source demand reason ID */
-	demand_reason_id: z.number().nullable(),
+	demand_reason_id: numstr.nullable(),
 	/** @type string — Source demand reason code */
 	demand_reason_code: z.string().nullable(),
 
@@ -82,7 +82,7 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── Discounts ──
 	/** @type int — Discount exception ID */
-	fk_remise_except: z.number().nullable(),
+	fk_remise_except: numstr.nullable(),
 	/** @type float|string — Discount percent */
 	remise_percent: numstr.nullable(),
 	/** @type float|string — Absolute discount */
@@ -92,15 +92,15 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── Source / Warehouse ──
 	/** @type int|null — Order source (how we received the sale order) */
-	source: z.number().nullable(),
+	source: numstr.nullable(),
 	/** @type int — Warehouse ID */
-	warehouse_id: z.number().nullable(),
+	warehouse_id: numstr.nullable(),
 
 	// ── Shipping ──
 	/** @type int — Shipping method ID */
-	shipping_method_id: z.number().nullable(),
+	shipping_method_id: numstr.nullable(),
 	/** @type int — Delivery address ID */
-	fk_delivery_address: z.number().nullable(),
+	fk_delivery_address: numstr.nullable(),
 
 	// ── Module / POS source ──
 	/** @type string — Module source key (e.g. 'cashdesk', 'takepos') */
@@ -110,15 +110,15 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── User references (Commande-specific aliases) ──
 	/** @type int — Author user ID */
-	user_author_id: z.number().nullable(),
+	user_author_id: numstr.nullable(),
 	/** @type int — Validator user ID (from fk_user_valid) */
-	fk_user_valid: z.number().nullable(),
+	fk_user_valid: numstr.nullable(),
 	/** @type int — Closer user ID (from fk_user_cloture) */
-	fk_user_cloture: z.number().nullable(),
+	fk_user_cloture: numstr.nullable(),
 
 	// ── Incoterms ──
 	/** @type int — Incoterm record ID */
-	fk_incoterms: z.number().nullable(),
+	fk_incoterms: numstr.nullable(),
 	/** @type string — Incoterm label */
 	label_incoterms: z.string().nullable(),
 	/** @type string — Incoterm location */
@@ -126,7 +126,7 @@ export const OrderSchema = CommonObjectSchema.extend({
 
 	// ── Multicurrency (Commande-specific) ──
 	/** @type int — Multicurrency record ID */
-	fk_multicurrency: z.number().nullable(),
+	fk_multicurrency: numstr.nullable(),
 
 	// ── Document ──
 	/** @type string — PDF model template name */

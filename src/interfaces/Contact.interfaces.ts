@@ -47,19 +47,19 @@ export const ContactSchema = CommonObjectSchema.omit({
 		/** @type int|string — Birthday date (timestamp) */
 		birthday: numstr.nullable(),
 		/** @type int — Birthday alert flag (1=enabled) */
-		birthday_alert: z.number().nullable(),
+		birthday_alert: numstr.nullable(),
 		/** @type string — Photo filename */
 		photo: z.string().nullable(),
 		/** @type int — Private flag (0=public, 1=private contact) */
-		priv: z.number().nullable(),
+		priv: numstr.nullable(),
 		/** @type string — Default language code (e.g. 'fr_FR') */
 		default_lang: z.string().nullable(),
 
 		// ── Company link ──
 		/** @type int — Thirdparty ID */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type int — Thirdparty ID (deprecated, use socid) */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type string — Thirdparty name (from JOIN) */
 		socname: z.string().nullable(),
 
@@ -75,7 +75,7 @@ export const ContactSchema = CommonObjectSchema.omit({
 		/** @type string — Web URL */
 		url: z.string().nullable(),
 		/** @type int — Opt-out email flag (1=no email) */
-		no_email: z.number().nullable(),
+		no_email: numstr.nullable(),
 		/** @type Record<networkName, url> — Social network URLs */
 		socialnetworks: z.record(z.string(), z.string()).nullable(),
 		/** @type string — Professional phone */
@@ -99,7 +99,7 @@ export const ContactSchema = CommonObjectSchema.omit({
 
 		// ── User link ──
 		/** @type int — Linked user ID */
-		user_id: z.number().nullable(),
+		user_id: numstr.nullable(),
 		/** @type string — Linked user login */
 		user_login: z.string().nullable(),
 
@@ -111,7 +111,7 @@ export const ContactSchema = CommonObjectSchema.omit({
 		/** @type string — Prospect level code (e.g. 'PL_LOW', 'PL_MEDIUM', 'PL_HIGH') */
 		fk_prospectlevel: z.string().nullable(),
 		/** @type int — Commercial status ID (ST_NO, ST_NEVER, ST_TODO, ST_PEND, ST_DONE) */
-		stcomm_id: z.number().nullable(),
+		stcomm_id: numstr.nullable(),
 		/** @type string — Commercial status label */
 		statut_commercial: z.string().nullable(),
 		/** @type string — Commercial status picto name */

@@ -17,7 +17,7 @@ import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 export const SubscriptionSchema = CommonObjectSchema.extend({
 	// ── Subscription info ──
 	/** @type int — Member ID (fk_adherent) */
-	fk_adherent: z.number().nullable(),
+	fk_adherent: numstr.nullable(),
 	/** @type int|string — Subscription start date */
 	dateh: numstr.nullable(),
 	/** @type int|string — Subscription end date */
@@ -25,7 +25,7 @@ export const SubscriptionSchema = CommonObjectSchema.extend({
 	/** @type float|string — Subscription amount */
 	amount: numstr.nullable(),
 	/** @type int — Member type ID */
-	fk_type: z.number().nullable(),
+	fk_type: numstr.nullable(),
 
 	// ── Dates ──
 	/** @type int|string — Creation date alias (from DB datec) */

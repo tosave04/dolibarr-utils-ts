@@ -128,13 +128,13 @@ export const AgendaEventSchema = CommonObjectSchema.omit({
 
 		// ── Links ──
 		/** @type int — Thirdparty ID linked to action */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type int — Linked object ID (fk_element alias for API) */
 		elementid: numstr.nullable(),
 		/** @type string — Linked object type (e.g. 'invoice', 'order') */
 		elementtype: z.string().nullable(),
 		/** @type int — Calendar ID (bookcal module) */
-		fk_bookcal_calendar: z.number().nullable(),
+		fk_bookcal_calendar: numstr.nullable(),
 
 		// ── Calendar export ──
 		/** @type string — iCal calendar name */
@@ -164,7 +164,7 @@ export const AgendaEventSchema = CommonObjectSchema.omit({
 
 		// ── Voting / Recurrence ──
 		/** @type int — Number of votes */
-		num_vote: z.number().nullable(),
+		num_vote: numstr.nullable(),
 		/** @type string — Recurrence ID (YYYYMMDDHHMMSS shared by series) */
 		recurid: z.string().nullable(),
 		/** @type string — Recurrence rule */
@@ -172,7 +172,7 @@ export const AgendaEventSchema = CommonObjectSchema.omit({
 		/** @type int|string — Recurrence end date */
 		recurdateend: numstr.nullable(),
 		/** @type int — Phone call duration in seconds */
-		calling_duration: z.number().nullable(),
+		calling_duration: numstr.nullable(),
 
 		// ── Linked objects (populated by fetchObjectLinked in API) ──
 		/** @type Record<objectType, Record<id, id>> — Linked objects IDs */

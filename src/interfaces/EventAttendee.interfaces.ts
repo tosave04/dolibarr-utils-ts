@@ -9,9 +9,9 @@ export const EventAttendeeSchema = z
 	.object({
 		// ── Identifiers ──
 		/** @type int — Attendee ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Reference */
 		ref: z.string().nullable(),
 		/** @type string — External reference */
@@ -23,11 +23,11 @@ export const EventAttendeeSchema = z
 		/** @type int|string — Status */
 		status: numstr.nullable(),
 		/** @type int — Thirdparty ID */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type int — Action/event ID */
-		fk_actioncomm: z.number().nullable(),
+		fk_actioncomm: numstr.nullable(),
 		/** @type int — Project ID */
-		fk_project: z.number().nullable(),
+		fk_project: numstr.nullable(),
 		/** @type string — IP address */
 		ip: z.string().nullable(),
 		/** @type string — Last name */
@@ -57,9 +57,9 @@ export const EventAttendeeSchema = z
 
 		// ── User references ──
 		/** @type int — Creator user ID */
-		fk_user_creat: z.number().nullable(),
+		fk_user_creat: numstr.nullable(),
 		/** @type int — Last modifier user ID */
-		fk_user_modif: z.number().nullable(),
+		fk_user_modif: numstr.nullable(),
 
 		// ── Extra fields ──
 		/** @type array — Extra fields key-value pairs */

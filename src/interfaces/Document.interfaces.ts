@@ -29,7 +29,7 @@ export const DocumentSchema = z
 		/** @type int|string — File date (timestamp) */
 		date: numstr.nullable(),
 		/** @type int — File size in bytes */
-		size: z.number().nullable(),
+		size: numstr.nullable(),
 		/** @type string — MIME type */
 		type: z.string().nullable(),
 		/** @type string — File label */

@@ -15,7 +15,7 @@ export const WebhookTargetSchema = z
 		/** @type int|string — Row ID */
 		id: numstr.nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Target URL to call */
 		url: z.string().nullable(),
 		/** @type string — Trigger codes (comma-separated) */
@@ -25,9 +25,9 @@ export const WebhookTargetSchema = z
 		/** @type int|string — Creation date (timestamp) */
 		date_creation: numstr.nullable(),
 		/** @type int — Creator user ID */
-		fk_user_creat: z.number().nullable(),
+		fk_user_creat: numstr.nullable(),
 		/** @type int — Last modifier user ID */
-		fk_user_modif: z.number().nullable(),
+		fk_user_modif: numstr.nullable(),
 		/** @type string — Import key */
 		import_key: z.string().nullable(),
 	})

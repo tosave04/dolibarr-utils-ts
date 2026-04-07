@@ -22,7 +22,7 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 	.extend({
 		// ── Thirdparty ──
 		/** @type int — Thirdparty ID (fk_soc) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Customer reference ──
 		/** @type string — Customer reference (deprecated, use ref_customer) */
@@ -32,13 +32,13 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 
 		// ── Type & status ──
 		/** @type int — Invoice type (0=standard, 1=replacement, 2=credit_note, 3=deposit, 4=proforma, 5=situation) */
-		type: z.number().nullable(),
+		type: numstr.nullable(),
 		/** @type int — Invoice subtype */
-		subtype: z.number().nullable(),
+		subtype: numstr.nullable(),
 		/** @type int — Draft flag */
-		brouillon: z.number().nullable(),
+		brouillon: numstr.nullable(),
 		/** @type int — Paid flag (1=paid completely, 0 otherwise) */
-		paye: z.number().nullable(),
+		paye: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int|string — Invoice date */
@@ -70,11 +70,11 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 
 		// ── Source documents ──
 		/** @type int — Source invoice ID (for replacement or credit note) */
-		fk_facture_source: z.number().nullable(),
+		fk_facture_source: numstr.nullable(),
 		/** @type int — Recurring invoice source ID */
-		fk_fac_rec_source: z.number().nullable(),
+		fk_fac_rec_source: numstr.nullable(),
 		/** @type int — Recurring invoice record ID */
-		fac_rec: z.number().nullable(),
+		fac_rec: numstr.nullable(),
 
 		// ── Module / POS source ──
 		/** @type string — Module source key (e.g. 'cashdesk', 'takepos') */
@@ -84,7 +84,7 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 
 		// ── Payment terms ──
 		/** @type int — Payment condition ID */
-		cond_reglement_id: z.number().nullable(),
+		cond_reglement_id: numstr.nullable(),
 		/** @type string — Payment condition code */
 		cond_reglement_code: z.string().nullable(),
 		/** @type string — Payment condition label */
@@ -92,7 +92,7 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 		/** @type string — Payment condition label for document */
 		cond_reglement_doc: z.string().nullable(),
 		/** @type int — Payment mode ID */
-		mode_reglement_id: z.number().nullable(),
+		mode_reglement_id: numstr.nullable(),
 		/** @type string — Payment mode code */
 		mode_reglement_code: z.string().nullable(),
 		/** @type string — Payment mode label */
@@ -100,21 +100,21 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 
 		// ── User references (Facture-specific deprecated aliases) ──
 		/** @type int — Author user ID (deprecated, use user_creation_id) */
-		fk_user_author: z.number().nullable(),
+		fk_user_author: numstr.nullable(),
 		/** @type int — Validator user ID (deprecated, use user_validation_id) */
-		fk_user_valid: z.number().nullable(),
+		fk_user_valid: numstr.nullable(),
 
 		// ── Multicurrency (Facture-specific) ──
 		/** @type int — Multicurrency record ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 
 		// ── Situation invoices ──
 		/** @type int — Situation cycle reference number */
-		situation_cycle_ref: z.number().nullable(),
+		situation_cycle_ref: numstr.nullable(),
 		/** @type int — Situation counter inside the cycle */
-		situation_counter: z.number().nullable(),
+		situation_counter: numstr.nullable(),
 		/** @type int — Final situation flag */
-		situation_final: z.number().nullable(),
+		situation_final: numstr.nullable(),
 		/** @type array — Previous situation invoices */
 		tab_previous_situation_invoice: z.array(z.number()).nullable(),
 		/** @type array — Next situation invoices */
@@ -126,11 +126,11 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 		/** @type int|string — Retainage date limit (timestamp) */
 		retained_warranty_date_limit: numstr.nullable(),
 		/** @type int — Retainage payment condition ID */
-		retained_warranty_fk_cond_reglement: z.number().nullable(),
+		retained_warranty_fk_cond_reglement: numstr.nullable(),
 
 		// ── Incoterms ──
 		/** @type int — Incoterm ID */
-		fk_incoterms: z.number().nullable(),
+		fk_incoterms: numstr.nullable(),
 		/** @type string — Incoterm label */
 		label_incoterms: z.string().nullable(),
 		/** @type string — Incoterm location */
@@ -162,11 +162,11 @@ export const InvoiceSchema = CommonObjectSchema.omit({
 
 		// ── Availability ──
 		/** @type int — Availability ID */
-		availability_id: z.number().nullable(),
+		availability_id: numstr.nullable(),
 
 		// ── Source ──
 		/** @type int — Source value */
-		source: z.number().nullable(),
+		source: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

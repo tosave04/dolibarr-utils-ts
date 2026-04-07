@@ -15,7 +15,7 @@ export const ZapierHookSchema = z
 		/** @type int|string — Row ID */
 		id: numstr.nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Webhook target URL */
 		url: z.string().nullable(),
 		/** @type string — Event trigger name */
@@ -27,15 +27,15 @@ export const ZapierHookSchema = z
 		/** @type int|string — Status (0=draft, 1=active) */
 		status: numstr.nullable(),
 		/** @type int — User who created the hook (fk_user) */
-		fk_user: z.number().nullable(),
+		fk_user: numstr.nullable(),
 		/** @type int|string — Creation date (timestamp) */
 		date_creation: numstr.nullable(),
 		/** @type int|string — Modification date (timestamp) */
 		date_modification: numstr.nullable(),
 		/** @type int — Creator user ID */
-		fk_user_creat: z.number().nullable(),
+		fk_user_creat: numstr.nullable(),
 		/** @type int — Last modifier user ID */
-		fk_user_modif: z.number().nullable(),
+		fk_user_modif: numstr.nullable(),
 		/** @type string — Import key */
 		import_key: z.string().nullable(),
 	})

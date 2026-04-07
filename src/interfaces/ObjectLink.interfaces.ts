@@ -1,4 +1,5 @@
 import { z } from "zod/v4"
+import { numstr } from "./CommonObject.interfaces"
 
 /**
  * Zod schema for the Dolibarr ObjectLink object.
@@ -14,13 +15,13 @@ import { z } from "zod/v4"
 export const ObjectLinkSchema = z
 	.object({
 		/** @type int — Object link ID (rowid) */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Source object ID (foreign key) */
-		fk_source: z.number().nullable(),
+		fk_source: numstr.nullable(),
 		/** @type string — Source object type (e.g. 'propal', 'commande', 'facture') */
 		sourcetype: z.string().nullable(),
 		/** @type int — Target object ID (foreign key) */
-		fk_target: z.number().nullable(),
+		fk_target: numstr.nullable(),
 		/** @type string — Target object type (e.g. 'commande', 'facture', 'subscription') */
 		targettype: z.string().nullable(),
 		/** @type string|null — Relation type (usually null, but available in DB) */

@@ -13,7 +13,7 @@ export const PartnershipSchema = CommonObjectSchema.omit({ canvas: true })
 	.extend({
 		// ── Partnership type ──
 		/** @type int — Partnership type ID (FK c_partnership_type) */
-		fk_type: z.number().nullable(),
+		fk_type: numstr.nullable(),
 		/** @type string — Partnership type code (from JOIN on c_partnership_type) */
 		type_code: z.string().nullable(),
 		/** @type string — Partnership type label (from JOIN on c_partnership_type) */
@@ -21,9 +21,9 @@ export const PartnershipSchema = CommonObjectSchema.omit({ canvas: true })
 
 		// ── Relations ──
 		/** @type int — Third party ID (fk_soc, mutually exclusive with fk_member) */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type int — Member ID (fk_member, mutually exclusive with fk_soc) */
-		fk_member: z.number().nullable(),
+		fk_member: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int|string — Partnership start date (PHP timestamp via jdate) */

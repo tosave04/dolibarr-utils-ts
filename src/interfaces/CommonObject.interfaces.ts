@@ -22,9 +22,9 @@ export const numstr = z.union([z.number(), z.string()])
 export const CommonObjectSchema = z.object({
 	// ── Core identifiers ──
 	/** @type int — Object ID (rowid) */
-	id: z.number().nullable(),
+	id: numstr.nullable(),
 	/** @type int — Entity (multicompany) */
-	entity: z.number().nullable(),
+	entity: numstr.nullable(),
 	/** @type string — Object reference */
 	ref: z.string().nullable(),
 	/** @type string — External reference */
@@ -54,51 +54,51 @@ export const CommonObjectSchema = z.object({
 
 	// ── User tracking (int IDs) ──
 	/** @type int|null — Creator user ID */
-	user_creation_id: z.number().nullable(),
+	user_creation_id: numstr.nullable(),
 	/** @type int|null — Validator user ID */
-	user_validation_id: z.number().nullable(),
+	user_validation_id: numstr.nullable(),
 	/** @type int|null — Last modifier user ID */
-	user_modification_id: z.number().nullable(),
+	user_modification_id: numstr.nullable(),
 	/** @type int|null — Closer user ID */
-	user_closing_id: z.number().nullable(),
+	user_closing_id: numstr.nullable(),
 	/** @type int — Deprecated: use user_creation_id */
-	fk_user_creat: z.number().nullable(),
+	fk_user_creat: numstr.nullable(),
 	/** @type int — Deprecated: use user_modification_id */
-	fk_user_modif: z.number().nullable(),
+	fk_user_modif: numstr.nullable(),
 	/** @type int|null — Deprecated User object, serialized as ID */
-	user_author: z.number().nullable(),
+	user_author: numstr.nullable(),
 	/** @type int|null — Deprecated User object, serialized as ID */
-	user_creation: z.number().nullable(),
+	user_creation: numstr.nullable(),
 	/** @type int|null — Deprecated User object, serialized as ID */
-	user_valid: z.number().nullable(),
+	user_valid: numstr.nullable(),
 	/** @type int|null — Deprecated User object, serialized as ID */
-	user_validation: z.number().nullable(),
+	user_validation: numstr.nullable(),
 	/** @type int|null — Deprecated User object, serialized as ID */
-	user_modification: z.number().nullable(),
+	user_modification: numstr.nullable(),
 
 	// ── Specimen flag ──
 	/** @type int<0,1> — 1 if object is a specimen */
-	specimen: z.number().nullable(),
+	specimen: numstr.nullable(),
 
 	// ── Relations ──
 	/** @type int — Related project ID */
-	fk_project: z.number().nullable(),
+	fk_project: numstr.nullable(),
 	/** @type int — Bank account ID */
-	fk_account: z.number().nullable(),
+	fk_account: numstr.nullable(),
 	/** @type int — Related contact ID */
-	contact_id: z.number().nullable(),
+	contact_id: numstr.nullable(),
 	/** @type string — Origin object type (e.g. 'commande', 'facture') */
 	origin_type: z.string().nullable(),
 	/** @type int — Origin object ID */
-	origin_id: z.number().nullable(),
+	origin_id: numstr.nullable(),
 
 	// ── Geographic ──
 	/** @type int — Country ID */
-	country_id: z.number().nullable(),
+	country_id: numstr.nullable(),
 	/** @type string — ISO country code (2 chars) */
 	country_code: z.string().nullable(),
 	/** @type int — State/Province ID */
-	state_id: z.number().nullable(),
+	state_id: numstr.nullable(),
 
 	// ── Document ──
 	/** @type string — Canvas name for alternative record */

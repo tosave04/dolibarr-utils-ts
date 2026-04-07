@@ -25,15 +25,15 @@ export const ContractSchema = CommonObjectSchema.omit({
 
 		// ── Third-party link ──
 		/** @type int — Thirdparty ID */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type int — Thirdparty ID (deprecated, use socid) */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 
 		// ── User references ──
 		/** @type int — Author user ID (deprecated, use user_author_id) */
-		fk_user_author: z.number().nullable(),
+		fk_user_author: numstr.nullable(),
 		/** @type int — Author user ID */
-		user_author_id: z.number().nullable(),
+		user_author_id: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int|string — Contract date (timestamp) */
@@ -41,17 +41,17 @@ export const ContractSchema = CommonObjectSchema.omit({
 
 		// ── Signature ──
 		/** @type int — Signed status (0=not signed, 1=signed sender, 2=signed receiver, 3=all signed, 9=refused) */
-		signed_status: z.number().nullable(),
+		signed_status: numstr.nullable(),
 
 		// ── Commercial follow-up ──
 		/** @type int — Commercial signature user ID */
-		commercial_signature_id: z.number().nullable(),
+		commercial_signature_id: numstr.nullable(),
 		/** @type int — Follow-up commercial user ID */
-		commercial_suivi_id: z.number().nullable(),
+		commercial_suivi_id: numstr.nullable(),
 		/** @type int — Commercial signature user ID (deprecated, use commercial_signature_id) */
-		fk_commercial_signature: z.number().nullable(),
+		fk_commercial_signature: numstr.nullable(),
 		/** @type int — Follow-up commercial user ID (deprecated, use commercial_suivi_id) */
-		fk_commercial_suivi: z.number().nullable(),
+		fk_commercial_suivi: numstr.nullable(),
 
 		// ── Extra parameters ──
 		/** @type string — Extra parameters (serialized JSON) */
@@ -63,15 +63,15 @@ export const ContractSchema = CommonObjectSchema.omit({
 
 		// ── Service counts (computed by fetch_lines) ──
 		/** @type int — Total number of services */
-		nbofservices: z.number().nullable(),
+		nbofservices: numstr.nullable(),
 		/** @type int — Number of services waiting start */
-		nbofserviceswait: z.number().nullable(),
+		nbofserviceswait: numstr.nullable(),
 		/** @type int — Number of services opened/running */
-		nbofservicesopened: z.number().nullable(),
+		nbofservicesopened: numstr.nullable(),
 		/** @type int — Number of services expired */
-		nbofservicesexpired: z.number().nullable(),
+		nbofservicesexpired: numstr.nullable(),
 		/** @type int — Number of services closed */
-		nbofservicesclosed: z.number().nullable(),
+		nbofservicesclosed: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

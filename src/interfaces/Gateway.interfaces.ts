@@ -1,4 +1,5 @@
 import { z } from "zod/v4"
+import { numstr } from "./CommonObject.interfaces"
 
 /**
  * Schema for payment gateway account (SocieteAccount).
@@ -7,9 +8,9 @@ import { z } from "zod/v4"
 export const GatewaySchema = z
 	.object({
 		/** @type int — Account ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Thirdparty ID */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type string — Key account identifier (e.g. Stripe customer ID) */
 		key_account: z.string().nullable(),
 		/** @type string — Site/platform key (e.g. "stripe") */

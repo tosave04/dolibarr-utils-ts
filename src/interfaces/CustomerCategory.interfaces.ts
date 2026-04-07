@@ -1,4 +1,5 @@
 import { z } from "zod/v4"
+import { numstr } from "./CommonObject.interfaces"
 
 /**
  * Schema for customer category returned by Categorie::getListForItem().
@@ -7,9 +8,9 @@ import { z } from "zod/v4"
 export const CustomerCategorySchema = z
 	.object({
 		/** @type int — Category ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Parent category ID */
-		fk_parent: z.number().nullable(),
+		fk_parent: numstr.nullable(),
 		/** @type string — Category label */
 		label: z.string().nullable(),
 		/** @type string — Description */
@@ -17,17 +18,17 @@ export const CustomerCategorySchema = z
 		/** @type string — Color code */
 		color: z.string().nullable(),
 		/** @type int — Display position */
-		position: z.number().nullable(),
+		position: numstr.nullable(),
 		/** @type int — Thirdparty ID */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 		/** @type string — Category type */
 		type: z.string().nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type array — Extra fields key-value pairs */
 		array_options: z.record(z.string(), z.unknown()).nullable(),
 		/** @type int — Visibility flag */
-		visible: z.number().nullable(),
+		visible: numstr.nullable(),
 		/** @type string — External reference */
 		ref_ext: z.string().nullable(),
 		/** @type array|null — Multilingual labels {lang: {label, description, note?}} */

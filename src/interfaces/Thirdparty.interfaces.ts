@@ -30,7 +30,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 		/** @type string — Town/city */
 		town: z.string().nullable(),
 		/** @type int — Region ID */
-		region_id: z.number().nullable(),
+		region_id: numstr.nullable(),
 		/** @type string — Phone number */
 		phone: z.string().nullable(),
 		/** @type string — Mobile phone number */
@@ -82,11 +82,11 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 		/** @type float|string — Capital amount */
 		capital: numstr.nullable(),
 		/** @type int — Company type ID (c_typent) */
-		typent_id: z.number().nullable(),
+		typent_id: numstr.nullable(),
 		/** @type string — Company type code */
 		typent_code: z.string().nullable(),
 		/** @type int — Staff range ID (c_effectif) */
-		effectif_id: z.number().nullable(),
+		effectif_id: numstr.nullable(),
 		/** @type string — Staff range label */
 		effectif: z.string().nullable(),
 		/** @type int|string — Legal form code (c_forme_juridique) */
@@ -102,21 +102,21 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 		/** @type float|string — Supplier discount percent */
 		remise_supplier_percent: numstr.nullable(),
 		/** @type int — Customer payment mode ID */
-		mode_reglement_id: z.number().nullable(),
+		mode_reglement_id: numstr.nullable(),
 		/** @type int — Customer payment condition ID */
-		cond_reglement_id: z.number().nullable(),
+		cond_reglement_id: numstr.nullable(),
 		/** @type float|string — Deposit percent */
 		deposit_percent: numstr.nullable(),
 		/** @type int — Transport mode ID */
-		transport_mode_id: z.number().nullable(),
+		transport_mode_id: numstr.nullable(),
 		/** @type int — Supplier payment mode ID */
-		mode_reglement_supplier_id: z.number().nullable(),
+		mode_reglement_supplier_id: numstr.nullable(),
 		/** @type int — Supplier payment condition ID */
-		cond_reglement_supplier_id: z.number().nullable(),
+		cond_reglement_supplier_id: numstr.nullable(),
 		/** @type int — Supplier transport mode ID */
-		transport_mode_supplier_id: z.number().nullable(),
+		transport_mode_supplier_id: numstr.nullable(),
 		/** @type int — Shipping method ID */
-		shipping_method_id: z.number().nullable(),
+		shipping_method_id: numstr.nullable(),
 
 		// ── Client / Supplier flags ──
 		/** @type int|string — Client type (0=none, 1=customer, 2=prospect, 3=customer+prospect) */
@@ -146,7 +146,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Prospect status ──
 		/** @type int — Prospect commercial status ID */
-		stcomm_id: z.number().nullable(),
+		stcomm_id: numstr.nullable(),
 		/** @type string — Prospect status picto */
 		stcomm_picto: z.string().nullable(),
 		/** @type string — Prospect status label */
@@ -154,7 +154,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Pricing ──
 		/** @type int — Price level for multi-prices */
-		price_level: z.number().nullable(),
+		price_level: numstr.nullable(),
 		/** @type float|string — Outstanding invoice limit */
 		outstanding_limit: numstr.nullable(),
 		/** @type float|string — Minimum order amount (customer) */
@@ -164,7 +164,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Hierarchy ──
 		/** @type int — Parent thirdparty ID */
-		parent: z.number().nullable(),
+		parent: numstr.nullable(),
 
 		// ── Locale & Web ──
 		/** @type string — Default language code (e.g. fr_FR) */
@@ -182,11 +182,11 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Warehouse ──
 		/** @type int — Default warehouse ID */
-		fk_warehouse: z.number().nullable(),
+		fk_warehouse: numstr.nullable(),
 
 		// ── Incoterms ──
 		/** @type int — Incoterm record ID */
-		fk_incoterms: z.number().nullable(),
+		fk_incoterms: numstr.nullable(),
 		/** @type string — Incoterm location */
 		location_incoterms: z.string().nullable(),
 		/** @type string — Incoterm label (from join) */
@@ -194,7 +194,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Multicurrency ──
 		/** @type int — Multicurrency record ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 
 		// ── Discounts (set by API _fetch) ──
 		/** @type float|string — Absolute discount available */
@@ -204,7 +204,7 @@ export const ThirdpartySchema = CommonObjectSchema.omit({
 
 		// ── Mailing (conditional on module) ──
 		/** @type int — No email flag (0=allow, 1=block) */
-		no_email: z.number().nullable(),
+		no_email: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

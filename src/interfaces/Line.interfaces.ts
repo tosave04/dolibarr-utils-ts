@@ -19,25 +19,25 @@ import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 export const LineSchema = CommonObjectSchema.extend({
 	// ── Line identifiers ──
 	/** @type int — Row ID (deprecated alias for id) */
-	rowid: z.number().nullable(),
+	rowid: numstr.nullable(),
 
 	// ── Foreign keys ──
 	/** @type int — Proposal ID (PropalLigne) */
-	fk_propal: z.number().nullable(),
+	fk_propal: numstr.nullable(),
 	/** @type int — Parent line ID */
-	fk_parent_line: z.number().nullable(),
+	fk_parent_line: numstr.nullable(),
 	/** @type int — Product ID */
-	fk_product: z.number().nullable(),
+	fk_product: numstr.nullable(),
 	/** @type int — Product type from product table */
-	fk_product_type: z.number().nullable(),
+	fk_product_type: numstr.nullable(),
 	/** @type int — Discount exception ID */
-	fk_remise_except: z.number().nullable(),
+	fk_remise_except: numstr.nullable(),
 	/** @type int — Supplier price ID */
-	fk_fournprice: z.number().nullable(),
+	fk_fournprice: numstr.nullable(),
 	/** @type int — Measurement unit ID (llx_c_units) */
-	fk_unit: z.number().nullable(),
+	fk_unit: numstr.nullable(),
 	/** @type int — Multicurrency ID */
-	fk_multicurrency: z.number().nullable(),
+	fk_multicurrency: numstr.nullable(),
 
 	// ── Line description ──
 	/** @type string — Line description */
@@ -51,7 +51,7 @@ export const LineSchema = CommonObjectSchema.extend({
 
 	// ── Product info ──
 	/** @type int — Product type (0=product, 1=service) */
-	product_type: z.number().nullable(),
+	product_type: numstr.nullable(),
 	/** @type string — Product reference */
 	product_ref: z.string().nullable(),
 	/** @type string — Product label */
@@ -61,7 +61,7 @@ export const LineSchema = CommonObjectSchema.extend({
 	/** @type string — Product barcode */
 	product_barcode: z.string().nullable(),
 	/** @type int — Product batch management (0=no, 1=yes, 2=SN) */
-	product_tobatch: z.number().nullable(),
+	product_tobatch: numstr.nullable(),
 	/** @type Product — Full product object after fetch_product() */
 	product: z.record(z.string(), z.unknown()).nullable(),
 
@@ -103,11 +103,11 @@ export const LineSchema = CommonObjectSchema.extend({
 
 	// ── Line metadata ──
 	/** @type int — Line position/rank */
-	rang: z.number().nullable(),
+	rang: numstr.nullable(),
 	/** @type int — Special code (predefined line, discount, etc.) */
-	special_code: z.number().nullable(),
+	special_code: numstr.nullable(),
 	/** @type int — Info bits (NPR VAT bit 0, discount link bit 1) */
-	info_bits: z.number().nullable(),
+	info_bits: numstr.nullable(),
 	/** @type string — Duration */
 	duree: numstr.nullable(),
 

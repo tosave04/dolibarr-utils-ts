@@ -58,7 +58,7 @@ export const UserSchema = CommonObjectSchema.omit({
 		/** @type string — Town/city */
 		town: z.string().nullable(),
 		/** @type int — Region ID */
-		region_id: z.number().nullable(),
+		region_id: numstr.nullable(),
 
 		// ── Job & HR ──
 		/** @type string — Job title */
@@ -82,7 +82,7 @@ export const UserSchema = CommonObjectSchema.omit({
 		/** @type int|string — Employment end date (timestamp) */
 		dateemploymentend: numstr.nullable(),
 		/** @type int — Default expense tax category ID */
-		default_c_exp_tax_cat: z.number().nullable(),
+		default_c_exp_tax_cat: numstr.nullable(),
 		/** @type string — Employee reference */
 		ref_employee: z.string().nullable(),
 		/** @type string — National registration number */
@@ -90,19 +90,19 @@ export const UserSchema = CommonObjectSchema.omit({
 		/** @type float|string — Default range */
 		default_range: numstr.nullable(),
 		/** @type int — Default warehouse ID */
-		fk_warehouse: z.number().nullable(),
+		fk_warehouse: numstr.nullable(),
 
 		// ── Foreign keys ──
 		/** @type int|string — Linked thirdparty ID */
 		socid: numstr.nullable(),
 		/** @type int — Linked member ID */
-		fk_member: z.number().nullable(),
+		fk_member: numstr.nullable(),
 		/** @type int — Parent user ID (hierarchy) */
-		fk_user: z.number().nullable(),
+		fk_user: numstr.nullable(),
 		/** @type int — Expense report validator user ID */
-		fk_user_expense_validator: z.number().nullable(),
+		fk_user_expense_validator: numstr.nullable(),
 		/** @type int — Holiday validator user ID */
-		fk_user_holiday_validator: z.number().nullable(),
+		fk_user_holiday_validator: numstr.nullable(),
 
 		// ── Click-to-dial ──
 		/** @type string — Click-to-dial URL */
@@ -150,7 +150,7 @@ export const UserSchema = CommonObjectSchema.omit({
 
 		// ── Misc ──
 		/** @type int — List display limit */
-		liste_limit: z.number().nullable(),
+		liste_limit: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

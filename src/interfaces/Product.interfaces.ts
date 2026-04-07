@@ -34,15 +34,15 @@ export const ProductSchema = CommonObjectSchema.omit({
 		/** @type string — Other field (PRODUCT_USE_OTHER_FIELD_IN_TRANSLATION) */
 		other: z.string().nullable(),
 		/** @type int — 0=Product, 1=Service (fk_product_type) */
-		type: z.number().nullable(),
+		type: numstr.nullable(),
 		/** @type string — Product URL */
 		url: z.string().nullable(),
 		/** @type string — Customs code */
 		customcode: z.string().nullable(),
 		/** @type string|int — Main barcode value, -1 or 'auto' for auto code */
-		barcode: z.union([z.string(), z.number()]).nullable(),
+		barcode: numstr.nullable(),
 		/** @type int — Main barcode type ID (fk_barcode_type) */
-		barcode_type: z.number().nullable(),
+		barcode_type: numstr.nullable(),
 		/** @type string — Main barcode type code */
 		barcode_type_code: z.string().nullable(),
 		/** @type string — Service duration (e.g. "5d", "2m") */
@@ -70,9 +70,9 @@ export const ProductSchema = CommonObjectSchema.omit({
 		/** @type string — Price label */
 		price_label: z.string().nullable(),
 		/** @type int — Price auto-generated flag (0 or 1) */
-		price_autogen: z.number().nullable(),
+		price_autogen: numstr.nullable(),
 		/** @type int — FK to price expression */
-		fk_price_expression: z.number().nullable(),
+		fk_price_expression: numstr.nullable(),
 		/** @type float — Cost price */
 		cost_price: numstr.nullable(),
 		/** @type float — Average weighted price (PMP) */
@@ -134,7 +134,7 @@ export const ProductSchema = CommonObjectSchema.omit({
 		/** @type float — Supplier multicurrency exchange rate */
 		fourn_multicurrency_tx: numstr.nullable(),
 		/** @type int — Supplier multicurrency ID */
-		fourn_multicurrency_id: z.number().nullable(),
+		fourn_multicurrency_id: numstr.nullable(),
 		/** @type string — Supplier multicurrency code */
 		fourn_multicurrency_code: z.string().nullable(),
 		/** @type float — Supplier packaging */
@@ -142,7 +142,7 @@ export const ProductSchema = CommonObjectSchema.omit({
 		/** @type float — Supplier minimum quantity */
 		fourn_qty: numstr.nullable(),
 		/** @type int — Supplier price ID */
-		product_fourn_price_id: z.number().nullable(),
+		product_fourn_price_id: numstr.nullable(),
 		/** @type float — Buy price (deprecated) */
 		buyprice: numstr.nullable(),
 
@@ -156,43 +156,43 @@ export const ProductSchema = CommonObjectSchema.omit({
 		/** @type float — Desired stock level */
 		desiredstock: numstr.nullable(),
 		/** @type int — Default warehouse ID */
-		fk_default_warehouse: z.number().nullable(),
+		fk_default_warehouse: numstr.nullable(),
 		/** @type Record<warehouseId, StockInfo> — Stock per warehouse (loaded by API) */
 		stock_warehouse: z.record(z.string(), z.unknown()).nullable(),
 
 		// ── Product attributes ──
 		/** @type int — Product lifetime in seconds */
-		lifetime: z.number().nullable(),
+		lifetime: numstr.nullable(),
 		/** @type int — Quality control frequency */
-		qc_frequency: z.number().nullable(),
+		qc_frequency: numstr.nullable(),
 		/** @type int — Default workstation ID */
-		fk_default_workstation: z.number().nullable(),
+		fk_default_workstation: numstr.nullable(),
 		/** @type int — Default BOM ID */
-		fk_default_bom: z.number().nullable(),
+		fk_default_bom: numstr.nullable(),
 
 		// ── Status flags ──
 		/** @type int — Deprecated alias for status (to sell) */
-		tosell: z.number().nullable(),
+		tosell: numstr.nullable(),
 		/** @type int — Purchase status (0=not on buy, 1=on buy) */
 		status_buy: z.number().nullable(),
 		/** @type int — Deprecated alias for status_buy */
-		tobuy: z.number().nullable(),
+		tobuy: numstr.nullable(),
 		/** @type int — Deprecated alias for status_batch */
-		tobatch: z.number().nullable(),
+		tobatch: numstr.nullable(),
 		/** @type int|null — Finished product nature (0=raw, 1=finished, null) */
-		finished: z.number().nullable(),
+		finished: numstr.nullable(),
 		/** @type int — Batch/lot management (0=no, 1=yes, 2=unique serial) */
 		status_batch: z.number().nullable(),
 		/** @type int — Sell-by/eat-by date mandatory */
-		sell_or_eat_by_mandatory: z.number().nullable(),
+		sell_or_eat_by_mandatory: numstr.nullable(),
 		/** @type string — Batch mask for serial number generation */
 		batch_mask: z.string().nullable(),
 		/** @type boolean|int — Whether product is used (set by API when requested) */
-		is_object_used: z.union([z.boolean(), z.number()]).nullable(),
+		is_object_used: numstr.nullable(),
 		/** @type int|string — Mandatory period flag */
 		mandatory_period: numstr.nullable(),
 		/** @type int — Unit of measurement ID */
-		fk_unit: z.number().nullable(),
+		fk_unit: numstr.nullable(),
 
 		// ── Measurements ──
 		/** @type float — Weight */
@@ -244,11 +244,11 @@ export const ProductSchema = CommonObjectSchema.omit({
 
 		// ── Variant (enriched by API when includeparentid=true) ──
 		/** @type int|null — Parent product ID for variants */
-		fk_product_parent: z.number().nullable(),
+		fk_product_parent: numstr.nullable(),
 
 		// ── Contacts & linked objects (from CommonObject, not removed for Product) ──
 		/** @type array — Contact IDs linked to this object */
-		contacts_ids: z.array(z.record(z.string(), z.union([z.string(), z.number()]))).nullable(),
+		contacts_ids: z.array(z.record(z.string(), numstr)).nullable(),
 		/** @type Record<objectType, Record<id, id>> — Linked objects IDs */
 		linkedObjectsIds: z.record(z.string(), z.record(z.string(), numstr)).nullable(),
 	})

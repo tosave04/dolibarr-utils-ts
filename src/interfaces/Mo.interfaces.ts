@@ -39,23 +39,23 @@ export const MoSchema = CommonObjectSchema
 	.extend({
 		// ── MO info ──
 		/** @type int — MO type (0=Manufacturing, 1=Disassemble) */
-		mrptype: z.number().nullable(),
+		mrptype: numstr.nullable(),
 		/** @type string — MO label */
 		label: z.string().nullable(),
 		/** @type float — Quantity to produce */
 		qty: numstr.nullable(),
 		/** @type int — BOM ID */
-		fk_bom: z.number().nullable(),
+		fk_bom: numstr.nullable(),
 		/** @type int — Product to produce ID */
-		fk_product: z.number().nullable(),
+		fk_product: numstr.nullable(),
 		/** @type int — Warehouse for production ID */
-		fk_warehouse: z.number().nullable(),
+		fk_warehouse: numstr.nullable(),
 
 		// ── Third-party ──
 		/** @type int — Thirdparty ID (fk_soc) */
-		fk_soc: z.number().nullable(),
+		fk_soc: numstr.nullable(),
 		/** @type int — Thirdparty ID alias (set from fk_soc in fetch()) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int|string — Planned start date */
@@ -67,11 +67,11 @@ export const MoSchema = CommonObjectSchema
 
 		// ── User references ──
 		/** @type int — Validator user ID */
-		fk_user_valid: z.number().nullable(),
+		fk_user_valid: numstr.nullable(),
 
 		// ── Parent/child ──
 		/** @type int — Parent MO line ID (fk_mrp_production) */
-		fk_parent_line: z.number().nullable(),
+		fk_parent_line: numstr.nullable(),
 
 		// ── Lines ──
 		/** @type MoLine[] — Array of production lines */

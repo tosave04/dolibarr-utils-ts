@@ -13,7 +13,7 @@ import { numstr } from "./CommonObject.interfaces.js"
 export const MultiCurrencyRateSchema = z
 	.object({
 		/** @type int — Rate row ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type float — Exchange rate value */
 		rate: numstr.nullable(),
 		/** @type int|string — Synchronization date */
@@ -37,7 +37,7 @@ export interface MultiCurrencyRate extends z.infer<typeof MultiCurrencyRateSchem
 export const MultiCurrencySchema = z
 	.object({
 		/** @type int — Currency row ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type string — ISO currency code (e.g. 'EUR', 'USD') */
 		code: z.string().nullable(),
 		/** @type string — Currency name/label */

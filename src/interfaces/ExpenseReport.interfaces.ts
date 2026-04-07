@@ -11,9 +11,9 @@ import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 export const ExpenseReportLineSchema = z
 	.object({
 		/** @type int — Line ID (rowid) */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Line ID alias */
-		rowid: z.number().nullable(),
+		rowid: numstr.nullable(),
 		/** @type string — Comments/description */
 		comments: z.string().nullable(),
 		/** @type float — Quantity */
@@ -25,17 +25,17 @@ export const ExpenseReportLineSchema = z
 		/** @type int|string — Parsed date (jdate) */
 		dates: numstr.nullable(),
 		/** @type int — Parent expense report ID */
-		fk_expensereport: z.number().nullable(),
+		fk_expensereport: numstr.nullable(),
 		/** @type int — Fee type ID (c_type_fees) */
-		fk_c_type_fees: z.number().nullable(),
+		fk_c_type_fees: numstr.nullable(),
 		/** @type int — Expense tax category ID */
-		fk_c_exp_tax_cat: z.number().nullable(),
+		fk_c_exp_tax_cat: numstr.nullable(),
 		/** @type int — Project ID (deprecated, use fk_project) */
-		fk_projet: z.number().nullable(),
+		fk_projet: numstr.nullable(),
 		/** @type int — Project ID */
-		fk_project: z.number().nullable(),
+		fk_project: numstr.nullable(),
 		/** @type int — ECM file ID linked to this line */
-		fk_ecm_files: z.number().nullable(),
+		fk_ecm_files: numstr.nullable(),
 		/** @type string — Fee type code (from c_type_fees) */
 		type_fees_code: z.string().nullable(),
 		/** @type string — Fee type label (from c_type_fees) */
@@ -47,7 +47,7 @@ export const ExpenseReportLineSchema = z
 		/** @type string — Project title */
 		projet_title: z.string().nullable(),
 		/** @type int — Line rank/position */
-		rang: z.number().nullable(),
+		rang: numstr.nullable(),
 		/** @type float — VAT rate */
 		vatrate: numstr.nullable(),
 		/** @type string — VAT source code */
@@ -73,7 +73,7 @@ export const ExpenseReportLineSchema = z
 		/** @type float — Total local tax 2 */
 		total_localtax2: numstr.nullable(),
 		/** @type int — Multicurrency ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 		/** @type string — Multicurrency code */
 		multicurrency_code: z.string().nullable(),
 		/** @type float — Multicurrency exchange rate */
@@ -147,21 +147,21 @@ export const ExpenseReportSchema = CommonObjectSchema.omit({
 
 		// ── User references ──
 		/** @type int — User ID the expense report is for (NOT the author) */
-		fk_user_author: z.number().nullable(),
+		fk_user_author: numstr.nullable(),
 		/** @type int — Validator user ID */
-		fk_user_validator: z.number().nullable(),
+		fk_user_validator: numstr.nullable(),
 		/** @type int — User who validated */
-		fk_user_valid: z.number().nullable(),
+		fk_user_valid: numstr.nullable(),
 		/** @type int — User who approved */
-		fk_user_approve: z.number().nullable(),
+		fk_user_approve: numstr.nullable(),
 		/** @type int — User who refused */
-		fk_user_refuse: z.number().nullable(),
+		fk_user_refuse: numstr.nullable(),
 		/** @type int — User who cancelled */
-		fk_user_cancel: z.number().nullable(),
+		fk_user_cancel: numstr.nullable(),
 		/** @type int — User ID (generic) */
-		fk_user: z.number().nullable(),
+		fk_user: numstr.nullable(),
 		/** @type int — Approver user ID (from info()) */
-		user_approve_id: z.number().nullable(),
+		user_approve_id: numstr.nullable(),
 
 		// ── User info strings (populated by fetch) ──
 		/** @type string — "Firstname Lastname" of user who paid */
@@ -179,9 +179,9 @@ export const ExpenseReportSchema = CommonObjectSchema.omit({
 		/** @type int — Payment mode ID (default 0) */
 		modepaymentid: numstr.nullable(),
 		/** @type int — Bank account ID */
-		fk_bank_account: z.number().nullable(),
+		fk_bank_account: numstr.nullable(),
 		/** @type int — Accounting integration flag */
-		integration_compta: z.number().nullable(),
+		integration_compta: numstr.nullable(),
 
 		// ── Refuse/Cancel details ──
 		/** @type string — Refusal reason */
@@ -201,7 +201,7 @@ export const ExpenseReportSchema = CommonObjectSchema.omit({
 
 		// ── Multicurrency ──
 		/** @type int — Multicurrency ID */
-		fk_multicurrency: z.number().nullable(),
+		fk_multicurrency: numstr.nullable(),
 
 		// ── Lines ──
 		/** @type ExpenseReportLine[] — Detail lines */
@@ -222,11 +222,11 @@ export interface ExpenseReport extends z.infer<typeof ExpenseReportSchema> {}
 export const ExpenseReportPaymentSchema = z
 	.object({
 		/** @type int — Payment ID */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type string — Payment reference */
 		ref: z.string().nullable(),
 		/** @type int — Expense report ID */
-		fk_expensereport: z.number().nullable(),
+		fk_expensereport: numstr.nullable(),
 		/** @type int|string — Creation date */
 		datec: numstr.nullable(),
 		/** @type int|string — Payment date */
@@ -234,17 +234,17 @@ export const ExpenseReportPaymentSchema = z
 		/** @type float — Payment amount */
 		amount: numstr.nullable(),
 		/** @type int — Payment type ID */
-		fk_typepayment: z.number().nullable(),
+		fk_typepayment: numstr.nullable(),
 		/** @type string — Payment number/reference */
 		num_payment: z.string().nullable(),
 		/** @type string — Note */
 		note: z.string().nullable(),
 		/** @type int — Bank line ID */
-		fk_bank: z.number().nullable(),
+		fk_bank: numstr.nullable(),
 		/** @type int — Creator user ID */
-		fk_user_creat: z.number().nullable(),
+		fk_user_creat: numstr.nullable(),
 		/** @type int — Last modifier user ID */
-		fk_user_modif: z.number().nullable(),
+		fk_user_modif: numstr.nullable(),
 	})
 	.partial()
 	.catchall(z.any())

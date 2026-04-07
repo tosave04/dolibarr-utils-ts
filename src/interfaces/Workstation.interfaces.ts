@@ -19,7 +19,7 @@ export const WorkstationSchema = z
 		/** @type int|string — Row ID */
 		id: numstr.nullable(),
 		/** @type int — Entity ID */
-		entity: z.number().nullable(),
+		entity: numstr.nullable(),
 		/** @type string — Reference */
 		ref: z.string().nullable(),
 		/** @type string — External reference */
@@ -37,7 +37,7 @@ export const WorkstationSchema = z
 		/** @type string — Description */
 		description: z.string().nullable(),
 		/** @type int — Number of operators required */
-		nb_operators_required: z.number().nullable(),
+		nb_operators_required: numstr.nullable(),
 		/** @type float|string — Estimated operator hourly cost */
 		thm_operator_estimated: numstr.nullable(),
 		/** @type float|string — Estimated machine hourly cost */
@@ -57,9 +57,9 @@ export const WorkstationSchema = z
 
 		// ── User references ──
 		/** @type int — Creator user ID */
-		fk_user_creat: z.number().nullable(),
+		fk_user_creat: numstr.nullable(),
 		/** @type int — Last modifier user ID */
-		fk_user_modif: z.number().nullable(),
+		fk_user_modif: numstr.nullable(),
 
 		// ── Extra fields ──
 		/** @type Record<string,unknown> — Extra fields (array_options) */

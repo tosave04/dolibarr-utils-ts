@@ -12,9 +12,9 @@ import { CommonObjectSchema, numstr } from "./CommonObject.interfaces.js"
 export const InterventionLineSchema = z
 	.object({
 		/** @type int — Line ID (rowid) */
-		id: z.number().nullable(),
+		id: numstr.nullable(),
 		/** @type int — Parent intervention ID */
-		fk_fichinter: z.number().nullable(),
+		fk_fichinter: numstr.nullable(),
 		/** @type string — Line description */
 		desc: z.string().nullable(),
 		/** @type int — Intervention date (timestamp) */
@@ -24,13 +24,13 @@ export const InterventionLineSchema = z
 		/** @type int — Duration in seconds */
 		duration: z.number().nullable(),
 		/** @type int — Display order */
-		rang: z.number().nullable(),
+		rang: numstr.nullable(),
 		/** @type float — VAT rate */
 		tva_tx: numstr.nullable(),
 		/** @type float — Unit price before taxes */
 		subprice: numstr.nullable(),
 		/** @type int — Product type (always 1 = service for intervention lines) */
-		product_type: z.number().nullable(),
+		product_type: numstr.nullable(),
 		/** @type float — Quantity (duration / 3600, computed) */
 		qty: numstr.nullable(),
 	})
@@ -77,7 +77,7 @@ export const InterventionSchema = CommonObjectSchema.omit({
 	.extend({
 		// ── Thirdparty ──
 		/** @type int — Thirdparty ID (fk_soc) */
-		socid: z.number().nullable(),
+		socid: numstr.nullable(),
 
 		// ── Dates ──
 		/** @type int — Creation date (timestamp) */
@@ -99,7 +99,7 @@ export const InterventionSchema = CommonObjectSchema.omit({
 
 		// ── Signed status ──
 		/** @type int — Signed status (0=NoSignature, 1=SignedBySender, 2=SignedByReceiver, 9=SignedByAll) */
-		signed_status: z.number().nullable(),
+		signed_status: numstr.nullable(),
 
 		// ── Description ──
 		/** @type string — Intervention description (html) */
@@ -107,7 +107,7 @@ export const InterventionSchema = CommonObjectSchema.omit({
 
 		// ── Relations ──
 		/** @type int — Contract ID */
-		fk_contrat: z.number().nullable(),
+		fk_contrat: numstr.nullable(),
 		/** @type string — Customer reference */
 		ref_client: z.string().nullable(),
 
@@ -121,7 +121,7 @@ export const InterventionSchema = CommonObjectSchema.omit({
 
 		// ── User ──
 		/** @type int — Author user ID (fk_user_author) */
-		user_author_id: z.number().nullable(),
+		user_author_id: numstr.nullable(),
 
 		// ── Lines ──
 		/** @type FichinterLigne[] — Intervention detail lines */
