@@ -1,0 +1,987 @@
+# @tosave04/dolibarr-utils-ts
+
+> TypeScript SDK for the Dolibarr REST API. Single `DolibarrApi` class wrapping 44 modules (~550+ typed methods), Zod 4 schemas for ~80 Dolibarr entities, plus utility helpers. Targets Dolibarr v22.0.4 (compatible v17.0.2+). Dual CJS + ESM build.
+
+---
+
+# 1. Package Metadata
+
+- **name**: `@tosave04/dolibarr-utils-ts`
+- **license**: GPL-3.0
+- **module format**: ESM-first, dual export (CJS + ESM + `.d.ts`)
+- **entrypoints**:
+  - `main`: `dist/index.cjs`
+  - `module`: `dist/index.js`
+  - `types`: `dist/index.d.ts`
+- **runtime requirements**: Node.js ≥ 18 (uses native `fetch`)
+- **dependencies**: `zod` (peer, optional, ≥ 4.0.0). No other runtime deps.
+
+Public exports (from package root):
+- Class: `DolibarrApi`
+- All `*Schema` (Zod) and `*` (TS) interfaces from `src/interfaces/index.ts`
+- Utilities: `getApi`, `customerResearch`, `createProposal`, `forgeSQLFilters`, `dataToJsonBody`, `objectToStringRecord`
+
+---
+
+# 2. Architecture Overview
+
+- **Single entrypoint class**: `DolibarrApi(api_url, api_key?)` from `src/DolibarrApi.class.ts`.
+- Each Dolibarr REST module is implemented as a function `<module>(this: DolibarrApi)` in `src/methods/<module>.ts`. The class binds them via `Function.call(this)` and exposes them as instance properties (e.g. `api.products`, `api.thirdparties`).
+- Low-level HTTP is in `src/methods/_rest.ts` (`get`, `post`, `put`, `patch`, `deleteRequest`), bound to the class via `this.get`, `this.post`, etc.
+- `commonXxx` helper factories on `DolibarrApi` produce the standard CRUD closures (`commonList`, `commonCreate`, `commonGetById`, `commonUpdate`, `commonDelete`, etc.) — module files compose them.
+- Request flow: `api.<module>.<method>(args)` → composes URL with query params → `fetch()` → parses JSON → returns typed result. On non-2xx, throws `new Error(response.statusText)`.
+
+---
+
+# 3. Initialization & Configuration
+
+```ts
+new DolibarrApi(api_url: string, api_key?: string)
+```
+
+- **`api_url`** (required) — full URL to the Dolibarr API root, e.g. `"https://example.tld/api/index.php"`. Throws `Error("api_url are required")` if missing.
+- **`api_key`** (optional) — Dolibarr API token. Sent as `DOLAPIKEY` header on every request.
+
+Always-injected headers:
+- `Accept: application/json`
+- `DOLAPIKEY: <api_key>` (when provided)
+- `Content-Type: application/json;charset=utf-8` (POST/PUT/PATCH only)
+
+Environment variables (used only by `getApi()` factory):
+- `DOLIBARR_API_URL`
+- `DOLIBARR_API_KEY`
+
+```ts
+import { DolibarrApi, getApi } from "@tosave04/dolibarr-utils-ts"
+
+const api = new DolibarrApi(process.env.DOLIBARR_API_URL!, process.env.DOLIBARR_API_KEY!)
+// or
+const api2 = getApi() // reads env vars
+```
+
+---
+
+# 4. Low-Level HTTP API
+
+All return `Promise<R>` and accept an optional `RequestInit`:
+
+```ts
+api.get<R>(path: string, parameters?: Record<string, unknown>, init?: RequestInit): Promise<R>
+api.post<R>(path: string, data?: Record<string, unknown> | Record<string, unknown>[], init?: RequestInit): Promise<R>
+api.put<R>(path: string, data: Record<string, unknown>, init?: RequestInit): Promise<R>
+api.patch<R>(path: string, data?: Record<string, unknown> | Record<string, unknown>[], init?: RequestInit): Promise<R>
+api.delete<R>(path: string, parameters?: Record<string, unknown>, init?: RequestInit): Promise<R>
+// CRUD aliases:
+api.create = api.post
+api.read   = api.get
+api.update = api.put
+```
+
+`parameters` for GET/DELETE is converted to a query string via `objectToStringRecord` + `URLSearchParams`. POST/PUT/PATCH bodies are JSON-stringified (string/number values are normalized).
+
+---
+
+# 5. CRUD Helpers (factories on the class)
+
+Used internally by modules; useful when adding custom modules:
+
+```ts
+commonList<P, R>(module): (params?: P, init?) => Promise<R[]>
+commonCreate<T>(module): (data: Partial<T>, init?) => Promise<number>          // returns new ID
+commonGetById<P, R>(module): (id: number, params?: P, init?) => Promise<R>
+commonUpdate<T>(module): (id: number, data: Partial<T>, init?) => Promise<T>
+commonDelete(module): (id: number, init?) => Promise<{ success: { code: number; message: string } }>
+commonGetByRef<P, R>(module): (ref: string, params?: P, init?) => Promise<R>
+commonGetByRefExt<P, R>(module): (ref_ext: string, params?: P, init?) => Promise<R>
+commonGetByEmail<P, R>(module): (email: string, params?: P, init?) => Promise<R>
+commonValidate<R>(module): (id, data?: { notrigger?: number }, init?) => Promise<R>
+commonClose<R>(module): (id, data: { status: 2 | 3; note_private?: string; notrigger?: number }, init?) => Promise<R>
+commonSetToDraft<R>(module): (id, init?) => Promise<R>
+commonAddLine(module): (id, data: Partial<Line>, init?) => Promise<number>
+commonAddLines(module): (id, data: Partial<Line>[], init?) => Promise<number>
+commonGetLines<P>(module): (id, params?: P, init?) => Promise<Line[]>
+commonUpdateLine<R>(module): (id, lineid, data: Partial<Line>, init?) => Promise<R>
+commonDeleteLine(module): (id, lineid, init?) => Promise<number>
+commomLinkContact(module): (id, contactid, type: "BILLING" | "SHIPPING" | "CUSTOMER", init?) => Promise<{ success: ... }>
+commonUnlinkContact<T>(module): (id, contactid, type: "BILLING" | "SHIPPING" | "CUSTOMER", init?) => Promise<T>
+```
+
+---
+
+# 6. Public API Surface — All Modules
+
+> Standard list parameters are: `{ sortfield?: string; sortorder?: "ASC" | "DESC"; limit?: number; page?: number; sqlfilters?: string; properties?: string }` (additional fields documented per module).
+> All `create()` methods return `Promise<number>` (the new entity's numeric ID).
+> All `delete(id)` methods return `Promise<{ success: { code: number; message: string } }>`.
+> Every method accepts an optional final `init?: RequestInit`.
+
+## Module: `accountancy`
+- `exportData(params?: { period?: number; date_min?: string; date_max?: string; format?: string; lettering?: number; alreadyexport?: number; notnotifiedasexport?: number }) => Promise<string>`
+
+## Module: `agendaevents`
+- `list(params?: AgendaEventsListParameters) => Promise<AgendaEvent[]>` — extra: `user_ids?: string`
+- `create(data: Partial<AgendaEvent>) => Promise<number>`
+- `getById(id, params?) => Promise<AgendaEvent>`
+- `update(id, data: Partial<AgendaEvent>) => Promise<AgendaEvent>`
+- `delete(id) => Promise<...>`
+
+## Module: `bankaccounts`
+- `list(params?: BankAccountListParameters) => Promise<BankAccount[]>` — extra: `category?: number`
+- `create(data: Partial<BankAccount>) => Promise<number>`
+- `getById(id, params?) => Promise<BankAccount>`
+- `update(id, data) => Promise<BankAccount>`
+- `delete(id) => Promise<...>`
+- `getLines(id, params?: { sqlfilters: string }) => Promise<BankAccountLine[]>`
+- `addLine(id, data: { date: string; type: "TYP"|"VIR"|"PRE"|"LIQ"|"VAD"|"CB"|"CHQ"|string; label: string; amount: number; ... }) => Promise<number>`
+- `linkLine(id, line_id, data: { url_id: number; url: string; label: string; type: "payment"|"company"|"member"|string }) => Promise<number>`
+- `getLineLinks(id, line_id) => Promise<unknown[]>`
+- `updateLine(id, line_id, data: Partial<BankAccountLine>) => Promise<BankAccountLine>`
+- `deleteLine(id, line_id) => Promise<...>`
+- `getBalance(id) => Promise<number>`
+- `transfert(data: { bankaccount_from_id; bankaccount_to_id; date; description; amount; amount_to? }) => Promise<{ success: { code: 201; message: string; bank_id_from: number; bank_id_to: number } }>`
+
+## Module: `boms`
+- `list(params?: BomsListParameters) => Promise<Bom[]>`
+- `create(data: Partial<Bom>) => Promise<number>`
+- `getById(id, params?) => Promise<Bom>`
+- `update(id, data) => Promise<Bom>`
+- `delete(id) => Promise<...>`
+- `getLines(id, params?) => Promise<Line[]>`
+- `addLine(id, data: Partial<BomLine>) => Promise<number>`
+- `updateLine(id, lineid, data: Partial<Line>) => Promise<BomLine>`
+- `deleteLine(id, lineid) => Promise<number>`
+
+## Module: `categories`
+- `list(params?: CategoriesListParameters) => Promise<Category[]>` — extra: `type?: "member"|"customer"|"supplier"|"product"|"contact"`
+- `create(data: Partial<Category>) => Promise<number>`
+- `getById(id, params?: { include_childs?: boolean }) => Promise<Category>`
+- `update(id, data) => Promise<Category>`
+- `delete(id) => Promise<...>`
+- `getObjects(id, params: { type: CategoryType; onlyids?: number }) => Promise<Record<string, any>[]>`
+- `linkObject(id, type, object_id) => Promise<...>`
+- `unlinkObject(id, type, object_id) => Promise<...>`
+- `linkObjectByRef(id, type, object_ref) => Promise<...>`
+- `unlinkObjectByRef(id, type, object_ref) => Promise<...>`
+- `listObjectCategories(id, type, params?) => Promise<Category[]>`
+
+## Module: `contacts`
+- `list(params?: ContactsListParameters) => Promise<Contact[]>` — extras: `thirdparty_ids?, category?, includecount?, includeroles?`
+- `create(data: Partial<Contact>) => Promise<number>`
+- `getById(id, params?: { includecount?: number; includeroles?: number }) => Promise<Contact>`
+- `update(id, data) => Promise<Contact>`
+- `delete(id) => Promise<...>`
+- `getCategories(id, params?) => Promise<Category[]>`
+- `addCategory(id, category_id) => Promise<Contact>`
+- `removeCategory(id, category_id) => Promise<Contact>`
+- `createUserFromContact(id, login, password) => Promise<unknown>`
+- `getByEmail(email, params?) => Promise<Contact>`
+
+## Module: `contracts`
+- `list(params?: ContractsListParameters) => Promise<Contract[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Contract>) => Promise<number>`
+- `getById(id, params?) => Promise<Contract>`
+- `update(id, data) => Promise<Contract>`
+- `delete(id) => Promise<...>`
+- `getLines(id, params?) => Promise<Line[]>`
+- `addLine(id, data: Partial<Line>) => Promise<number>`
+- `updateLine(id, lineid, data) => Promise<Contract | boolean>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `activateLine(id, lineid, data: { datestart: string; dateend?: string; comment?: string }) => Promise<Contract>`
+- `unactivateLine(id, lineid, data: { datestart: string; comment?: string }) => Promise<Contract>`
+- `validate(id, data?: { notrigger?: number }) => Promise<...>`
+- `close(id, data?: { notrigger?: number }) => Promise<...>`
+
+## Module: `documents`
+- `getDocuments(modulepart: string, params?: { id?: number; ref?: string; sortfield?; sortorder? }) => Promise<Document[]>`
+- `download(modulepart, original_file) => Promise<DocumentContent>` — returns `{ filename, content_type, content (base64), encoding }`
+- `upload(filename, modulepart, data: { ref?: string; subdir?: string; filecontent: string; fileencoding?: "base64"; overwriteifexists?: 0|1; createdirifnotexists?: 0|1 }) => Promise<string>`
+- `build(modulepart, data: { original_file?: string; doctemplate?: string; langcode?: string }) => Promise<Document>`
+- `delete(modulepart, original_file) => Promise<...>`
+
+`modulepart` examples: `"facture"`, `"propal"`, `"commande"`, `"product"`, `"thirdparty"`, `"contract"`, `"shipment"`, `"reception"`, `"expensereport"`, etc.
+
+## Module: `donations`
+- `list(params?: DonationsListParameters) => Promise<Donation[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Donation>) => Promise<number>`
+- `getById(id, params?) => Promise<Donation>`
+- `update(id, data) => Promise<Donation>`
+- `delete(id) => Promise<...>`
+- `validate(id, data?: { idwarehouse?: number; notrigger?: number }) => Promise<Donation>`
+
+## Module: `eventattendees`
+- `list(params?: { sortfield?; sortorder?; limit?; page?; sqlfilters? }) => Promise<EventAttendee[]>`
+- `create(data: Partial<EventAttendee>) => Promise<number>`
+- `getById(id) => Promise<EventAttendee>`
+- `getByRef(ref: string) => Promise<EventAttendee>`
+- `updateById(id, data) => Promise<EventAttendee>`
+- `updateByRef(ref, data) => Promise<EventAttendee>`
+- `deleteById(id) => Promise<...>`
+- `deleteByRef(ref) => Promise<...>`
+
+## Module: `expensereports`
+- `list(params?: ExpenseReportsListParameters) => Promise<ExpenseReport[]>` — extra: `user_ids?`
+- `create(data: Partial<ExpenseReport>) => Promise<number>`
+- `getById(id, params?) => Promise<ExpenseReport>`
+- `update(id, data) => Promise<ExpenseReport>`
+- `delete(id) => Promise<...>`
+- `validate(id, data?: { notrigger?: number }) => Promise<ExpenseReport>`
+- `approve(id) => Promise<ExpenseReport>`
+- `deny(id, data: { details: string; notrigger?: number }) => Promise<ExpenseReport>`
+- `getAllPayments(params?) => Promise<ExpenseReportPayment[]>`
+- `getPaymentById(id) => Promise<ExpenseReportPayment>`
+- `addPayment(id, data: { amount: number; fk_typepayment: number; datepaid: string; ... }) => Promise<number>`
+- `updatePayment(id, data: Partial<ExpenseReportPayment>) => Promise<ExpenseReportPayment>`
+
+## Module: `interventions`
+- `list(params?: InterventionsListParameters) => Promise<Intervention[]>` — extras: `thirdparty_ids?, contact_type?`
+- `create(data: Partial<Intervention>) => Promise<number>`
+- `getById(id, params?: { contact_list?: number }) => Promise<Intervention>`
+- `getByRef(ref, params?) => Promise<Intervention>`
+- `getByRefExt(ref_ext, params?) => Promise<Intervention>`
+- `update(id, data) => Promise<Intervention>`
+- `delete(id) => Promise<...>`
+- `addLine(id, data: { description: string; date: string; duration: number }) => Promise<number>`
+- `validate(id, data?: { notrigger?: number }) => Promise<Intervention>`
+- `close(id) => Promise<Intervention>`
+- `reopen(id) => Promise<Intervention>`
+
+## Module: `invoices`
+- `list(params?: InvoicesListParameters) => Promise<Invoice[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Invoice>) => Promise<number>`
+- `getById(id, params?: { contact_list?: -1|0|1 }) => Promise<Invoice>`
+- `update(id, data) => Promise<Invoice>`
+- `delete(id) => Promise<...>`
+- `getByRef(ref, params?) => Promise<Invoice>`
+- `getByRefExt(ref_ext, params?) => Promise<Invoice>`
+- `getTemplate(id, contact_list?) => Promise<RecordUnknown>`
+- `getLines(id, params?: { sqlfilters: string }) => Promise<Line[]>`
+- `addLine(id, data: Partial<Line>) => Promise<number>`
+- `updateLine(id, lineid, data) => Promise<Invoice>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `linkContact(id, contactid, type: "BILLING"|"SHIPPING"|"CUSTOMER"|string, source: "internal"|"external") => Promise<number>`
+- `unlinkContact(id, contactid, type) => Promise<Invoice>`
+- `addContactToInvoice(id, data: { fk_socpeople: number; type_contact: string; source: string; notrigger?: number }) => Promise<Invoice>`
+- `getDiscount(id) => Promise<RecordUnknown>`
+- `createDiscount(id) => Promise<Invoice>`
+- `addDiscount(id, discountid) => Promise<number>`
+- `addCreditNote(id, discountid) => Promise<number>`
+- `getPayments(id) => Promise<Record<string, string>[]>`
+- `addPayment(id, data: { datepaye: string; paymentid: number; closepaidinvoices?: "yes"|"no"; accountid: number; num_payment?: string; comment?: string; chqemetteur?: string; chqbank?: string }) => Promise<number>`
+- `addDistributedPayment(data: { arrayofamounts: Record<string, { amount: string; multicurrency_amount: string }>; datepaye: string; paymentid: number; closepaidinvoices?: "yes"|"no"; accountid: number; num_payment?: string; comment?: string }) => Promise<number>`
+- `updatePayment(id, num_payment?) => Promise<{ success: { code: 200; message: "Payment updated" } }>`
+- `setToDraft(id) => Promise<Invoice>`
+- `setToPaid(id, data?: { close_code?: string; close_note?: string }) => Promise<Invoice>`
+- `setToUnpaid(id) => Promise<Invoice>`
+- `validate(id, data?: { notrigger?: number }) => Promise<Invoice>`
+- `createFromOrder(orderid) => Promise<Invoice>`
+- `createFromContract(contractid) => Promise<Invoice>`
+
+## Module: `knowledgemanagement`
+- `list(params?: { sortfield?; sortorder?; limit?; page?; sqlfilters? }) => Promise<KnowledgeRecord[]>`
+- `create(data: Partial<KnowledgeRecord>) => Promise<number>`
+- `getById(id) => Promise<KnowledgeRecord>`
+- `update(id, data) => Promise<KnowledgeRecord>`
+- `delete(id) => Promise<...>`
+- `getCategories(id, params?) => Promise<Category[]>`
+- `validate(id, data?: { notrigger?: number }) => Promise<KnowledgeRecord>`
+- `cancel(id, data?: { notrigger?: number }) => Promise<KnowledgeRecord>`
+
+## Module: `login`
+- `get(login: string, password: string, params?: { entity?: string; reset?: 0|1 }) => Promise<{ success: { code: 200; token: string; entity: number; message: string } }>`
+- `post(login, password, data?) => Promise<unknown>`
+
+## Module: `members`
+- `list(params?: MembersListParameters) => Promise<Member[]>` — extras: `typeid?, category?`
+- `create(data: Partial<Member>) => Promise<number>`
+- `getById(id, params?) => Promise<Member>`
+- `update(id, data) => Promise<Member>`
+- `delete(id) => Promise<...>`
+- `getByThirdparty(thirdparty: number) => Promise<Member>`
+- `getByThirdpartyEmail(email: string) => Promise<Member>`
+- `getByThirdpartyBarcode(barcode: string) => Promise<Member>`
+- `getByThirdpartyAccounts(site: string, key_account: string) => Promise<Member>`
+- `getSubscriptions(id) => Promise<unknown[]>`
+- `createSubscription(id, data: { start_date: string; end_date: string; amount: number; label?: string }) => Promise<number>`
+- `getCategories(id, params?) => Promise<Category[]>`
+- `listTypes(params?) => Promise<MemberType[]>`
+- `getType(id) => Promise<MemberType>`
+- `createType(data: Partial<MemberType>) => Promise<number>`
+- `updateType(id, data) => Promise<MemberType>`
+- `deleteType(id) => Promise<...>`
+
+## Module: `mos`
+- `list(params?: MosListParameters) => Promise<Mo[]>`
+- `create(data: Partial<Mo>) => Promise<number>`
+- `getById(id, params?) => Promise<Mo>`
+- `update(id, data) => Promise<Mo>`
+- `delete(id) => Promise<...>`
+- `produceAndConsumeAll(id, data?: MoProduceAndConsumeData) => Promise<number>`
+- `produceAndConsume(id, data?: MoProduceAndConsumeData) => Promise<number>`
+
+```ts
+type MoProduceAndConsumeData = {
+  inventorylabel?: string
+  inventorycode?: string
+  autoclose?: number
+  arraytoconsume?: { objectid: number; qty: number; fk_warehouse?: number }[]
+  arraytoproduce?: { objectid: number; qty: number; fk_warehouse?: number }[]
+}
+```
+
+## Module: `multicurrencies`
+- `list(params?) => Promise<MultiCurrency[]>`
+- `create(data: Partial<MultiCurrency>) => Promise<number>`
+- `getById(id, params?) => Promise<MultiCurrency>`
+- `getByCode(code: string) => Promise<MultiCurrency>`
+- `update(id, data) => Promise<MultiCurrency>`
+- `delete(id) => Promise<...>`
+- `getRates(id) => Promise<MultiCurrencyRate[]>`
+- `updateRate(id, data: { rate: number }) => Promise<MultiCurrency>`
+
+## Module: `objectlinks`
+- `getById(id) => Promise<ObjectLink>`
+- `getByValues(params: { fk_source?; sourcetype?; fk_target?; targettype?; relationtype? }) => Promise<ObjectLink[]>`
+- `create(data: { fk_source: number; sourcetype: string; fk_target: number; targettype: string }) => Promise<number>`
+- `deleteById(id) => Promise<...>`
+- `deleteByValues(params: { fk_source; sourcetype; fk_target; targettype; notrigger? }) => Promise<...>`
+
+## Module: `orders`
+- `list(params?: OrdersListParameters) => Promise<Order[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Order>) => Promise<number>`
+- `getById(id, params?: { contact_list?: 0|1 }) => Promise<Order>`
+- `update(id, data) => Promise<Order>`
+- `delete(id) => Promise<...>`
+- `getByRef(ref, params?) => Promise<Order>`
+- `getByExtRef(ref_ext, params?) => Promise<Order>`
+- `getContacts(id, params?: { type?: "BILLING"|"SHIPPING"|"CUSTOMER" }) => Promise<Contact[]>`
+- `linkContact(id, contactid, type, source: "internal"|"external") => Promise<number>`
+- `unlinkContact(id, contactid, type) => Promise<Order>`
+- `getLines(id) => Promise<Line[]>`
+- `getLine(id, lineid) => Promise<Line>`
+- `addLine(id, data: Partial<Line>) => Promise<number>`
+- `updateLine(id, lineid, data) => Promise<Order | boolean>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `validate(id, data?: { idwarehouse?: number; notrigger?: number }) => Promise<Order>`
+- `close(id, data: { status: 2|3; note_private?: string; notrigger?: number }) => Promise<number>`
+- `reOpen(id) => Promise<Order>`
+- `setToDraft(id, data?: { idwarehouse?: number }) => Promise<Order>`
+- `setInvoiced(id) => Promise<Order>`
+- `getShipments(id) => Promise<Shipment[]>`
+- `createShipment(id, warehouse_id) => Promise<number>`
+- `createFromProposal(proposalid) => Promise<Order>`
+
+## Module: `partnerships`
+- `list(params?) => Promise<Partnership[]>`
+- `create(data: Partial<Partnership>) => Promise<number>`
+- `getById(id, params?) => Promise<Partnership>`
+- `update(id, data) => Promise<Partnership>`
+- `delete(id) => Promise<...>`
+
+## Module: `products`
+- `list(params?: ProductsListParameters) => Promise<Product[]>`
+- `create(data: Partial<Product>) => Promise<number>`
+- `getById(id, params?: { includestockdata?: number; includesubproducts: boolean; includeparentid: boolean; includetrans: boolean }) => Promise<Product>`
+- `getByBarcode(barcode, params?) => Promise<Product>`
+- `update(id, data) => Promise<Product>`
+- `delete(id) => Promise<...>`
+- `getCategories(id, params?) => Promise<Category[]>`
+- `getSubproducts(id) => Promise<Product[]>`
+- `addSubproduct(id, data: { subproduct_id: number; qty: number; incdec?: 0|1 }) => Promise<number>`
+- `deleteSubproduct(id, subproduct_id) => Promise<number>`
+- `getStock(id, params?: { selected_warehouse_id?: number }) => Promise<{ stock_warehouses: any }>`
+- `getPurchasePrices(id, params?: { ref?; ref_ext?; barcode? }) => Promise<RecordUnknown>`
+- `addPurchasePrice(id, data: { qty; buyprice; price_base_type; fourn_id; availability; ref_fourn; tva_tx; charges?; remise_percent?; remise?; newnpr?; ... }) => Promise<number>`
+- `updatePurchasePrice(id, data) => Promise<number>`
+- `deletePurchasePrice(id, priceid) => Promise<RecordUnknown>`
+- `purchasePricesList(params?) => Promise<RecordUnknown[]>`
+- `getPricesPerCustomer(id, params?: { thirdparty_id?: string }) => Promise<RecordUnknown>`
+- `getPricesPerQuantity(id) => Promise<{ prices_by_qty: unknown; prices_by_qty_list: unknown }>`
+- `getPricesPerSegment(id) => Promise<{ multiprices: any; ... }>`
+- `getVariants(id, params?: { includestock?: 0|1 }) => Promise<RecordUnknown[]>`
+- `addVariant(id, data: { weight_impact?; price_impact?; price_impact_is_percent?; reference?; ref_ext?; features: Record<string, string> }) => Promise<number>`
+- `getAttributes(params?) => Promise<RecordUnknown[]>`
+- `getAttribute(id) => Promise<RecordUnknown>`
+- `getAttributeByRef(ref) => Promise<RecordUnknown[]>`
+- `getAttributeByRefExt(ref_ext) => Promise<RecordUnknown[]>`
+- `addAttribute(data: { ref: string; label: string; ref_ext?: string }) => Promise<number>`
+- `updateAttribute(id, data) => Promise<RecordUnknown>`
+- `deleteAttribute(id) => Promise<number>`
+- `getAttributeValues(id) => Promise<RecordUnknown[]>`
+- `getAttributeValue(id) => Promise<RecordUnknown>`
+- `getAttributeValueByRef(id, ref) => Promise<RecordUnknown>`
+- `getValuesByAttributeRef(ref) => Promise<RecordUnknown[]>`
+- `addAttributeValue(id, ref, value) => Promise<number>`
+- `updateAttributeValue(id, request_data: string[]) => Promise<RecordUnknown>`
+- `deleteAttributeValue(id) => Promise<number>`
+- `deleteAttributeValueByRef(id, ref) => Promise<number>`
+
+## Module: `projects`
+- `list(params?: ProjectsListParameters) => Promise<Project[]>` — extras: `thirdparty_ids?, category?`
+- `create(data: Partial<Project>) => Promise<number>`
+- `getById(id, params?) => Promise<Project>`
+- `getByRef(ref, params?) => Promise<Project>`
+- `getByRefExt(ref_ext, params?) => Promise<Project>`
+- `getByMsgId(email_msgid) => Promise<Project>`
+- `update(id, data) => Promise<Project>`
+- `delete(id) => Promise<...>`
+- `getTasks(id, params?: { includetimespent?: 0|1|2 }) => Promise<unknown[]>`
+- `getRoles(id, params?: { userid?: number }) => Promise<unknown[]>`
+- `validate(id, data?: { notrigger?: number }) => Promise<...>`
+
+## Module: `proposals`
+- `list(params?: ProposalsListParameters) => Promise<Proposal[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Proposal>) => Promise<number>`
+- `getById(id, params?: { contact_list?: 0|1 }) => Promise<Proposal>`
+- `getByRef(ref, params?) => Promise<Proposal>`
+- `getByRefExt(ref_ext, params?) => Promise<Proposal>`
+- `update(id, data) => Promise<Proposal>`
+- `delete(id) => Promise<...>`
+- `getLines(id, params?: { sqlfilters: string }) => Promise<Line[]>`
+- `addLine(id, data: Partial<Line>) => Promise<number>`
+- `addLines(id, data: Partial<Line>[]) => Promise<number>`
+- `updateLine(id, lineid, data) => Promise<Proposal>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `linkContact(id, contactid, type: "BILLING"|"SHIPPING"|"CUSTOMER"|"SALESREPFOLL", source?: "internal"|"external") => Promise<...>`
+- `unlinkContact(id, contactid, type) => Promise<Proposal>`
+- `validate(id, data?: { notrigger?: number }) => Promise<Proposal>`
+- `close(id, data: { status: 2|3; note_private?: string; notrigger?: number }) => Promise<Proposal>`
+- `setToDraft(id) => Promise<Proposal>`
+- `setBilled(id) => Promise<Proposal>`
+
+## Module: `receptions`
+- `list(params?: ReceptionsListParameters) => Promise<Reception[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Reception>) => Promise<number>`
+- `getById(id, params?) => Promise<Reception>`
+- `update(id, data) => Promise<Reception>`
+- `delete(id) => Promise<...>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `validate(id, data?: { notrigger?: number }) => Promise<Reception>`
+- `close(id, data?: { notrigger?: number }) => Promise<Reception>`
+
+## Module: `recruitments`
+- `listJobPositions(params?) => Promise<JobPosition[]>`
+- `createJobPosition(data: Partial<JobPosition>) => Promise<number>`
+- `getJobPositionById(id) => Promise<JobPosition>`
+- `updateJobPosition(id, data) => Promise<JobPosition>`
+- `deleteJobPosition(id) => Promise<...>`
+- `listCandidatures(params?) => Promise<Candidature[]>`
+- `createCandidature(data: Partial<Candidature>) => Promise<number>`
+- `getCandidatureById(id) => Promise<Candidature>`
+- `updateCandidature(id, data) => Promise<Candidature>`
+- `deleteCandidature(id) => Promise<...>`
+
+## Module: `salaries`
+- `list(params?) => Promise<Salary[]>`
+- `create(data: Partial<Salary>) => Promise<number>`
+- `getById(id, params?) => Promise<Salary>`
+- `update(id, data) => Promise<Salary>`
+- `getAllPayments(params?) => Promise<PaymentSalary[]>`
+- `getPayment(pid: number) => Promise<PaymentSalary>`
+- `addPayment(id, data: Partial<PaymentSalary>) => Promise<number>`
+- `updatePayment(id, data: Partial<PaymentSalary>) => Promise<PaymentSalary>`
+
+## Module: `setup`
+- `getStatus`/`getCompanyProperties() => Promise<Company>`
+- `getSetupVariable(constantname) => Promise<string>`
+- `checkIntegrity(target: "local"|"default"|string) => Promise<{ resultcode; resultcomment; expectedchecksum; currentchecksum; out }>`
+- `enabledModulesList() => Promise<string[]>`
+- `actionTriggersList() => Promise<unknown[]>`
+- `extraFieldsList(params?: { type: string; sortfield?; sortorder?; sqlfilters? }) => Promise<Record<string, Record<string, ExtraField>>>`
+- Reference list endpoints (all return arrays):
+  `civilitiesList`, `contactsTypesList`, `countriesList`, `getCountry`, `getCountryByCode`, `getCountryByIso`, `currenciesList`, `deliveryTimesList`, `eventsTypesList`, `expenseReportTypesList`, `legalFormBusinessList`, `orderingMethodsList`, `orderingOriginsList`, `paymentsTermsList`, `paymentsTypesList`, `regionsList`, `getRegion`, `shippingMethodsList`, `socialNetworksList`, `staffList`, `statesProvincesList`, `getState`, `getStateByCode`, `ticketsCategoriesList`, `ticketsSeverityList`, `ticketsTypesList`, `townsList`, `measuringUnitsList`, `establishmentsList`, `getEstablishment`.
+
+## Module: `shipments`
+- `list(params?: ShipmentsListParameters) => Promise<Shipment[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<Shipment>) => Promise<number>`
+- `getById(id, params?) => Promise<Shipment>`
+- `update(id, data) => Promise<Shipment>`
+- `delete(id) => Promise<...>`
+- `deleteLine(id, lineid, params?) => Promise<Shipment>`
+- `validate(id, data?: { notrigger?: number }) => Promise<Shipment>`
+- `close(id, data: { status: 2|3; note_private?: string; notrigger?: number }) => Promise<Shipment>`
+
+## Module: `status`
+- `getStatus() => Promise<{ success: { code: 200; dolibarr_version: string; access_locked: string } }>`
+
+## Module: `stockmovements`
+- `list(params?) => Promise<StockMovement[]>`
+- `create(data: { product_id: number; warehouse_id: number; qty: number; type?: number; lot?: string; movementcode?: string; movementlabel?: string; price?: string; datem?: string; dlc?: string; dluo?: string; origin_type?: string; origin_id?: string }) => Promise<number>`
+
+## Module: `subscriptions`
+- `list(params?) => Promise<Subscription[]>`
+- `create(data: Partial<Subscription>) => Promise<number>`
+- `getById(id, params?) => Promise<Subscription>`
+- `update(id, data) => Promise<Subscription>`
+- `delete(id) => Promise<...>`
+
+## Module: `supplierinvoices`
+- `list(params?: SupplierInvoicesListParameters) => Promise<SupplierInvoice[]>` — extras: `thirdparty_ids?, status?: "draft"|"unpaid"|"paid"|"cancelled"`
+- `create(data: Partial<SupplierInvoice>) => Promise<number>`
+- `getById(id, params?) => Promise<SupplierInvoice>`
+- `update(id, data) => Promise<SupplierInvoice>`
+- `delete(id) => Promise<...>`
+- `validate(id, data?: { idwarehouse?: number; notrigger?: number }) => Promise<...>`
+- `setToDraft(id) => Promise<SupplierInvoice>`
+- `getLines(id, params?) => Promise<Line[]>`
+- `addLine(id, data: Partial<Line>) => Promise<number>`
+- `updateLine(id, lineid, data) => Promise<SupplierInvoice>`
+- `deleteLine(id, lineid) => Promise<number>`
+- `getPayments(id) => Promise<unknown[]>`
+- `addPayment(id, data: { datepaye; payment_mode_id; closepaidinvoices?; accountid; num_payment?; comment?; chqemetteur?; chqbank? }) => Promise<number>`
+
+## Module: `supplierorders`
+- `list(params?: SupplierOrdersListParameters) => Promise<SupplierOrder[]>` — extras: `thirdparty_ids?, product_ids?, status?: "draft"|"validated"|"approved"|"running"|"received_start"|"received_end"|"cancelled"|"refused", sqlfilterlines?`
+- `create(data: Partial<SupplierOrder>) => Promise<number>`
+- `getById(id, params?) => Promise<SupplierOrder>`
+- `update(id, data) => Promise<SupplierOrder>`
+- `delete(id) => Promise<...>`
+- `getContacts(id, params: { source: string; type?: string }) => Promise<unknown[]>`
+- `addContact(id, contactid, type, source) => Promise<...>`
+- `deleteContact(id, contactid, type, source) => Promise<...>`
+- `validate(id, data?: { idwarehouse?: number; notrigger?: number }) => Promise<...>`
+- `approve(id, data?: { idwarehouse?: number; secondlevel?: number }) => Promise<...>`
+- `makeOrder(id, data: { date: number; method: number; comment?: string }) => Promise<...>`
+- `receiveOrder(id, data: { closeopenorder?: number; comment?: string; lines: { ... }[] }) => Promise<...>`
+
+## Module: `supplierproposals`
+- `list(params?) => Promise<SupplierProposal[]>` — extra: `thirdparty_ids?`
+- `create(data: Partial<SupplierProposal>) => Promise<number>`
+- `getById(id, params?) => Promise<SupplierProposal>`
+- `update(id, data) => Promise<SupplierProposal>`
+- `delete(id) => Promise<...>`
+
+## Module: `tasks`
+- `list(params?) => Promise<Task[]>`
+- `create(data: Partial<Task>) => Promise<number>`
+- `getById(id, params?: { includetimespent?: 0|1|2 }) => Promise<Task>`
+- `update(id, data) => Promise<Task>`
+- `delete(id) => Promise<...>`
+- `getRoles(id, params?: { userid?: number }) => Promise<unknown[]>`
+- `getTimeSpent(id, timespent_id) => Promise<unknown>`
+- `addTimeSpent(id, data: { date: string; duration: number; product_id?: number; user_id?: number; note?: string }) => Promise<...>`
+- `updateTimeSpent(id, timespent_id, data) => Promise<...>`
+- `deleteTimeSpent(id, timespent_id) => Promise<...>`
+
+## Module: `thirdparties`
+- `list(params?: ThirdpartiesListParameters) => Promise<Thirdparty[]>` — extras: `mode?: 1|2|3|4, category?`
+- `create(data: Partial<Thirdparty>) => Promise<number>`
+- `getById(id, params?) => Promise<Thirdparty>`
+- `getByEmail(email, params?) => Promise<Thirdparty>`
+- `getByBarcode(barcode) => Promise<Thirdparty>`
+- `getByAccounts(site, key_account) => Promise<Thirdparty>`
+- `update(id, data) => Promise<Thirdparty>`
+- `delete(id) => Promise<...>`
+- `merge(id, idtodelete) => Promise<Thirdparty>`
+- `setPriceLevel(id, priceLevel) => Promise<Thirdparty>`
+- Bank accounts: `getBankAccount(id)`, `createBankAccount(id, data)`, `updateBankAccount(id, bankaccount_id, data)`, `deleteBankAccount(id, bankaccount_id)`, `generateBankAccountDocument(id, companybankid, model?)`
+- Categories: `getCustomerCategories(id, params?)`, `linkCustomerCategory(id, category_id) => Promise<number>`, `unlinkCustomerCategory(id, category_id)`, `getSupplierCategories(id, params?)`, `linkSupplierCategory(id, category_id)`, `unlinkSupplierCategory(id, category_id)`
+- Outstanding: `getOustandingInvoices(id, params?: { mode?: "customer"|"supplier" })`, `getOustandingOrders(...)`, `getOustandingProposals(...)`
+- Discounts: `getFixedAmountDiscounts(id, params?)`
+- Invoices qualification: `getInvoicesQualifiedForCreditNote(id)`, `getInvoicesQualifiedForReplacement(id)`
+- Representatives: `getRepresentatives(id, params?: { mode?: 0|1 })`, `addRepresentative(id, representative_id) => Promise<number>`, `deleteRepresentative(id, representative_id)`
+- Gateways: `getSpecificGateway(id, params?: { site?: string })`, `addNewGateway(id, data)`, `addSpecificGateway(id, site, data: Gateway)`, `updateSpecificGateway(id, site, data)`, `deleteSpecificGateway(id, site)`, `deleteGateways(id)`
+- Notifications: `getNotifications(id)`, `createNotification(id, data) => Promise<number>`, `createNotificationByCode(id, code) => Promise<number>`, `updateNotification(id, notification_id, data)`, `deleteNotification(id, notification_id)`
+
+## Module: `tickets`
+- `list(params?: TicketsListParameters) => Promise<Ticket[]>` — extra: `socid?: number`
+- `create(data: Partial<Ticket>) => Promise<number>`
+- `getById(id, params?) => Promise<Ticket>`
+- `getByRef(ref, params?) => Promise<Ticket>`
+- `getByTrackId(track_id: string) => Promise<Ticket>`
+- `update(id, data) => Promise<Ticket>`
+- `delete(id) => Promise<...>`
+- `newMessage(data: Partial<Ticket>) => Promise<number>`
+
+## Module: `users`
+- `list(params?: UsersListParameters) => Promise<User[]>` — extras: `user_ids?, category?`
+- `create(data: Partial<User>) => Promise<number>`
+- `getById(id, params?: { includepermissions?: number }) => Promise<User>`
+- `getByLogin(login, params?) => Promise<User>`
+- `getByEmail(email, params?) => Promise<User>`
+- `getUserProperties(params?) => Promise<User>` — properties of authenticated user
+- `update(id, data) => Promise<User>`
+- `delete(id) => Promise<...>`
+- `setPassword(id) => Promise<string>`
+- `getGroups(id) => Promise<Group[]>`
+- `linkGroup(id, group, params?: { entity?: number }) => Promise<number>`
+- `groupsList(params?) => Promise<Group[]>`
+- `getGroup(group, params?: { load_members?: number }) => Promise<Group>`
+- Notifications: `getNotifications(id)`, `createNotification(id, data) => Promise<number>`, `createNotificationByCode(id, code) => Promise<number>`, `updateNotification(id, notification_id, data)`, `deleteNotification(id, notification_id)`
+
+## Module: `warehouses`
+- `list(params?) => Promise<Warehouse[]>`
+- `create(data: Partial<Warehouse>) => Promise<number>`
+- `getById(id, params?) => Promise<Warehouse>`
+- `update(id, data) => Promise<Warehouse>`
+- `delete(id) => Promise<...>`
+
+## Module: `webhook`
+- `list(params?) => Promise<WebhookTarget[]>`
+- `getById(id, params?) => Promise<WebhookTarget>`
+- `create(data: Partial<WebhookTarget>) => Promise<number>`
+- `update(id, data) => Promise<WebhookTarget>`
+- `delete(id) => Promise<...>`
+- `listTriggers() => Promise<Record<string, string>>`
+
+## Module: `workstations`
+- `list(params?) => Promise<Workstation[]>`
+- `getById(id, params?) => Promise<Workstation>`
+- `getByRef(ref, params?) => Promise<Workstation>`
+
+## Module: `zapier`
+- `list(params?) => Promise<ZapierHook[]>`
+- `getById(id) => Promise<ZapierHook>`
+- `create(data: Partial<ZapierHook>) => Promise<{ id: number }>`  *(note: returns object, not bare number)*
+- `delete(id) => Promise<...>`
+- `getModulesChoices() => Promise<Record<string, string>>`
+
+## External Module: `savtosave` (non-standard)
+- `list(params?)`, `ping()`, `getById(id, params?)`, `update(id, data)`, `toValidate(id, value, author_id)`, `pending(id, value, author_id)`, `updateShippingDate(id, datelivraison, author_id)`, `updateShippingMethod(id, shippingid, author_id)`, `getAllForDashboard()`.
+
+---
+
+# 7. Data Models & Schemas
+
+All Zod schemas use `.partial().catchall(z.any())`: every field is optional and unknown fields are preserved. Most entity schemas extend `CommonObjectSchema`.
+
+Exported `*Schema` (Zod) and `*` (TS interface) pairs from `src/interfaces/index.ts`:
+
+| Schema | Interface | Notes |
+|---|---|---|
+| `AgendaEventSchema` | `AgendaEvent` | |
+| `BankAccountSchema` | `BankAccount` | |
+| `BankAccountLineSchema` | `BankAccountLine` | |
+| `BomSchema`, `BomLineSchema` | `Bom`, `BomLine` | |
+| `BusinessLegalFormSchema` | `BusinessLegalForm` | reference data |
+| `CategorySchema` | `Category` | |
+| `CivilitySchema` | `Civility` | reference data |
+| `CommonObjectSchema` | `CommonObject` | base for most entities |
+| `CompanySchema` | `Company` | |
+| `ContactSchema` | `Contact` | |
+| `ContactsIdsSchema` | `ContactsIds` | |
+| `ContactTypeSchema` | `ContactType` | reference data |
+| `ContractSchema` | `Contract` | |
+| `CountrySchema` | `Country` | reference data |
+| `CurrencySchema` | `Currency` | reference data |
+| `CustomerCategorySchema` | `CustomerCategory` | |
+| `DeliveryTimeSchema` | `DeliveryTime` | reference data |
+| `DocumentSchema` | `Document` | |
+| `DocumentContentSchema` | `DocumentContent` | base64 download payload |
+| `DonationSchema` | `Donation` | |
+| `EstablishmentSchema` | `Establishment` | |
+| `EventAttendeeSchema` | `EventAttendee` | |
+| `EventTypeSchema` | `EventType` | reference data |
+| `ExpenseReportSchema`, `ExpenseReportLineSchema`, `ExpenseReportPaymentSchema` | `ExpenseReport`, `ExpenseReportLine`, `ExpenseReportPayment` | |
+| `ExpenseReportTypeSchema` | `ExpenseReportType` | reference data |
+| `ExtraFieldSchema` | `ExtraField` | |
+| `GatewaySchema` | `Gateway` | thirdparty payment gateway |
+| `GroupSchema` | `Group` | |
+| `InterventionSchema`, `InterventionLineSchema` | `Intervention`, `InterventionLine` | |
+| `InvoiceSchema` | `Invoice` | |
+| `KnowledgeRecordSchema` | `KnowledgeRecord` | |
+| `LineSchema` | `Line` | generic order/invoice/proposal/contract line |
+| `LinkedObjectsIdsSchema` | `LinkedObjectsIds` | |
+| `MeasuringUnitSchema` | `MeasuringUnit` | reference data |
+| `MemberSchema`, `MemberTypeSchema` | `Member`, `MemberType` | |
+| `MoSchema` | `Mo` | manufacturing order |
+| `MultiCurrencySchema`, `MultiCurrencyRateSchema` | `MultiCurrency`, `MultiCurrencyRate` | |
+| `ObjectLinkSchema` | `ObjectLink` | |
+| `OrderSchema` | `Order` | |
+| `OrderingMethodSchema` | `OrderingMethod` | reference data |
+| `OrderingOriginSchema` | `OrderingOrigin` | reference data |
+| `PartnershipSchema` | `Partnership` | |
+| `PaymentTermSchema` | `PaymentTerm` | reference data |
+| `PaymentTypeSchema` | `PaymentType` | reference data |
+| `PdfSchema` | `Pdf` | |
+| `ProductSchema` | `Product` | |
+| `ProjectSchema` | `Project` | |
+| `ProposalSchema` | `Proposal` | |
+| `ReceptionSchema` | `Reception` | |
+| `RecordUnknownSchema` | `RecordUnknown` | `Record<string, unknown>` |
+| `JobPositionSchema`, `CandidatureSchema` | `JobPosition`, `Candidature` | |
+| `RepresentativeSchema` | `Representative` | |
+| `SalarySchema`, `PaymentSalarySchema` | `Salary`, `PaymentSalary` | |
+| `ShipmentSchema`, `ShipmentLineSchema` | `Shipment`, `ShipmentLine` | |
+| `ShippingMethodSchema` | `ShippingMethod` | reference data |
+| `SocialNetworkSchema` | `SocialNetwork` | reference data |
+| `StaffSchema` | `Staff` | reference data |
+| `StateProvinceSchema` | `StateProvince` | reference data |
+| `StockMovementSchema` | `StockMovement` | |
+| `SubscriptionSchema` | `Subscription` | |
+| `SupplierCategorySchema` | `SupplierCategory` | |
+| `SupplierInvoiceSchema` | `SupplierInvoice` | |
+| `SupplierOrderSchema` | `SupplierOrder` | |
+| `SupplierProposalSchema` | `SupplierProposal` | |
+| `TaskSchema` | `Task` | |
+| `ThirdpartySchema` | `Thirdparty` | |
+| `TicketSchema` | `Ticket` | |
+| `TicketCategorySchema`, `TicketSeveritySchema`, `TicketTypeSchema` | `TicketCategory`, `TicketSeverity`, `TicketType` | reference data |
+| `TownSchema` | `Town` | reference data |
+| `UserSchema` | `User` | |
+| `WarehouseSchema` | `Warehouse` | |
+| `WebhookTargetSchema` | `WebhookTarget` | |
+| `WorkstationSchema` | `Workstation` | |
+| `ZapierHookSchema` | `ZapierHook` | |
+
+`Line` is the generic line shape (also used for invoice, proposal, contract, supplier-invoice, BOM lines):
+common fields include `id, fk_product, ref, label, description, qty, subprice, tva_tx, total_ht, total_tva, total_ttc, remise_percent, product_type, rang, fk_parent_line, ...` — all optional.
+
+---
+
+# 8. API Patterns & Conventions
+
+- **CRUD naming**: `list`, `create`, `getById`, `update`, `delete`. Some modules add `getByRef`, `getByRefExt`, `getByEmail`, `getByBarcode`, `getByLogin`, `getByTrackId`.
+- **Lifecycle**: `validate`, `close`, `setToDraft`, `setToPaid`/`setToUnpaid`, `setBilled`, `reOpen`, `approve`, `deny`.
+- **Lines**: `getLines`, `addLine`, `addLines` (proposals), `updateLine`, `deleteLine`. Each takes the parent `id` and (for update/delete) `lineid`.
+- **Contacts**: `linkContact(id, contactid, type, source)`, `unlinkContact(id, contactid, type)`. `type` is `"BILLING" | "SHIPPING" | "CUSTOMER"` (proposals also accept `"SALESREPFOLL"`); `source` is `"internal" | "external"`.
+- **`create` returns `number`** (the new ID), not the entity. Re-fetch with `getById(newId)` if you need the full object. Exception: `zapier.create` returns `{ id: number }`.
+- **`delete` returns `{ success: { code, message } }`**.
+- **List pagination**: `limit`, `page`. Use `pagination_data: true` on supported modules to get pagination meta in the response (server returns a wrapper object instead of a bare array).
+- **`sqlfilters`** is a raw Dolibarr filter string in the form `(t.field:operator:'value') and (t.other:like:'%foo%')`. Operators: `=`, `<`, `>`, `<=`, `>=`, `!=`, `in`, `not in`, `like`, `not like`, `is`, `is not`. Use `forgeSQLFilters` to build it programmatically.
+- **`properties` query param** (where supported) restricts the returned fields, comma-separated (e.g. `"id,ref,label"`).
+- **Schemas are loose**: `.partial().catchall(z.any())`. Validators never fail on extra fields. Treat all fields as possibly `undefined`.
+- **Errors**: thrown as `new Error(response.statusText)`. Body is consumed safely on error to release the connection. There is no structured error type — wrap calls in try/catch.
+- **TypeScript imports inside `src/`** use explicit `.js` extensions (ESM compatibility). Consumers import from the package root only.
+
+---
+
+# 9. Common Usage Flows
+
+## Init & ping
+```ts
+import { DolibarrApi } from "@tosave04/dolibarr-utils-ts"
+
+const api = new DolibarrApi("https://example.tld/api/index.php", "DOLAPIKEY_TOKEN")
+const status = await api.status.getStatus()
+console.log(status.success.dolibarr_version)
+```
+
+## Full CRUD on products
+```ts
+const list = await api.products.list({ sortfield: "t.ref", sortorder: "ASC", limit: 50 })
+const id = await api.products.create({ ref: "SKU-001", label: "Demo", price: 9.9, type: 0 })
+const product = await api.products.getById(id, {
+	includestockdata: 1,
+	includesubproducts: false,
+	includeparentid: false,
+	includetrans: false,
+})
+await api.products.update(id, { label: "Demo updated", price: 12.5 })
+await api.products.delete(id)
+```
+
+## Full proposal workflow
+```ts
+const socid = 1
+const proposalId = await api.proposals.create({ socid, date: Math.ceil(Date.now() / 1000) } as any)
+await api.proposals.addLine(proposalId, { fk_product: 42, qty: 2, subprice: 100, tva_tx: 20 } as any)
+await api.proposals.validate(proposalId)
+const proposal = await api.proposals.getById(proposalId)
+// later:
+await api.proposals.close(proposalId, { status: 2 }) // 2 = signed, 3 = refused
+```
+
+## Order → Shipment → Invoice
+```ts
+const orderId = await api.orders.create({ socid: 1, lines: [{ fk_product: 42, qty: 1 }] } as any)
+await api.orders.validate(orderId)
+const shipmentId = await api.orders.createShipment(orderId, /* warehouse_id */ 1)
+await api.shipments.validate(shipmentId)
+const invoice = await api.invoices.createFromOrder(orderId)
+```
+
+## Search a customer + create proposal helper
+```ts
+import { customerResearch, createProposal } from "@tosave04/dolibarr-utils-ts"
+
+const matches = await customerResearch({ search: "Acme" }, api)
+if (matches[0]?.id) {
+	const { proposalId, proposal } = await createProposal(
+		{
+			socid: Number(matches[0].id),
+			ref_client: "REF-001",
+			lines: [{ fk_product: 42, qty: 1, subprice: 100, tva_tx: 20 }],
+		} as any,
+		false,
+		api,
+	)
+}
+```
+
+## Build sqlfilters programmatically
+```ts
+import { forgeSQLFilters } from "@tosave04/dolibarr-utils-ts"
+
+const sqlfilters = forgeSQLFilters(
+	[
+		{ field: "t.tosell", operator: "=", value: 1 },
+		{ field: "t.label", operator: "like", value: "%pro%" },
+	],
+	"and",
+)
+const products = await api.products.list({ sqlfilters })
+```
+
+## Validate a returned object with Zod
+```ts
+import { ProductSchema } from "@tosave04/dolibarr-utils-ts"
+
+const raw = await api.products.getById(42)
+const parsed = ProductSchema.parse(raw) // never throws on unknown fields
+```
+
+## Upload a document
+```ts
+import fs from "node:fs"
+const filecontent = fs.readFileSync("./quote.pdf").toString("base64")
+const path = await api.documents.upload("quote.pdf", "propal", {
+	ref: "PR2410-0001",
+	filecontent,
+	fileencoding: "base64",
+	overwriteifexists: 1,
+	createdirifnotexists: 1,
+} as any)
+```
+
+## Generic call to an unwrapped endpoint
+```ts
+const custom = await api.get<unknown>("custommodule/whatever", { foo: "bar" })
+```
+
+---
+
+# 10. Module Index (44 modules)
+
+**Sales**: `proposals`, `orders`, `invoices`, `shipments`, `receptions`
+**Purchase**: `supplierproposals`, `supplierorders`, `supplierinvoices`
+**Catalog & stock**: `products`, `warehouses`, `stockmovements`, `boms`, `mos`, `workstations`
+**CRM**: `thirdparties`, `contacts`, `categories`, `partnerships`
+**Projects & tasks**: `projects`, `tasks`, `interventions`, `contracts`
+**Accounting**: `accountancy`, `bankaccounts`, `multicurrencies`, `salaries`, `expensereports`, `donations`
+**HR**: `members`, `subscriptions`, `recruitments`
+**System**: `setup`, `status`, `login`, `users`, `documents`, `objectlinks`, `webhook`, `zapier`, `knowledgemanagement`, `tickets`, `agendaevents`, `eventattendees`
+**External**: `savtosave` (non-Dolibarr-standard)
+
+---
+
+# 11. Utilities (`src/utils`)
+
+```ts
+getApi(url?: string, key?: string): DolibarrApi
+// Reads DOLIBARR_API_URL / DOLIBARR_API_KEY from process.env when args omitted.
+
+customerResearch(params: { search: string }, api?: DolibarrApi): Promise<Thirdparty[]>
+// Searches by name, alias, code, phone. limit 12, sortorder DESC by t.datec.
+
+createProposal(
+	data: Proposal & { socid: number; ref_client: string; lines: Line[] },
+	onlyId?: boolean,
+	api?: DolibarrApi,
+): Promise<{ proposalId: number; proposal?: Proposal }>
+// Defaults `date` to current Unix timestamp. If onlyId=false, also fetches the created proposal.
+
+forgeSQLFilters(filters: SQLFilterObject[], join?: "and" | "or"): string
+// SQLFilterObject = { field: string; operator: "=" | "<" | ">" | "<=" | ">=" | "!=" | "in" | "not in" | "like" | "not like" | "is" | "is not"; value: string | number | boolean | null | (string|number|boolean)[] }
+
+dataToJsonBody(data?: Record<string, any> | Record<string, any>[]): string | undefined
+objectToStringRecord(obj?: Record<string, unknown>): Record<string, string> | undefined
+```
+
+---
+
+# 12. File Structure
+
+```txt
+src/
+  DolibarrApi.class.ts        # Main class: REST methods, commonXxx helpers, module bindings
+  index.ts                    # Public barrel export
+  test.ts                     # Runtime smoke test (compiled to dist/test.js)
+  methods/
+    _rest.ts                  # Low-level fetch wrappers (get/post/put/patch/delete)
+    _template.ts              # Template for new modules
+    accountancy.ts            # 1 file per Dolibarr module (43 modules)
+    ...
+    external/
+      savtosave.ts            # Non-Dolibarr-standard module
+  interfaces/
+    _template.interfaces.ts   # Template for new schemas
+    index.ts                  # Barrel export
+    CommonObject.interfaces.ts# Base schema extended by most entities
+    Product.interfaces.ts     # ProductSchema + Product
+    ...                       # ~80 schemas
+  utils/
+    index.ts
+    getApi.ts
+    customerResearch.ts
+    createProposal.ts
+    miscellaneous/
+      forgeSQLFromFilters.ts  # exports forgeSQLFilters
+      dataToJsonBody.ts
+      objectToStringRecord.ts
+tests/                        # Jest suites (mocks fetch globally via tests/mocks/fetchMock.ts)
+docs/
+  REST_API_LIST.md            # Authoritative endpoint catalog
+  REST_API_SOURCE.md
+dist/                         # Build output (CJS + ESM + DTS)
+```
+
+---
+
+# 13. Test-Derived Insights
+
+- All tests mock `global.fetch` with a function returning `{ data: "test" }`. They verify the SDK calls the correct path/method and serializes params/body — they do not exercise schema validation.
+- Each module test instantiates `new DolibarrApi("http://dummy.com/api", "dummy_key")` in `beforeEach`.
+- Helper-based methods (`commonList`, `commonCreate`, …) use the module name as the URL segment (e.g. `commonList("products")` → `GET /products?...`).
+- `linkContact` / `unlinkContact` URL pattern: `/{module}/{id}/contact/{contactid}/{type}`.
+- Line URL pattern: `/{module}/{id}/lines` (GET, POST collection), `/{module}/{id}/line` (POST single — `commonAddLine`), `/{module}/{id}/lines/{lineid}` (PUT/DELETE).
+- `addPayment` / `addDistributedPayment` / `addPurchasePrice` accept loose payloads (most fields documented above are optional from the API perspective).
+- The `documents.upload` body must be JSON; `filecontent` must be base64 (`fileencoding: "base64"`).
+- `zapier.create` returns `{ id }` — the only `create` not returning a bare number.
+- `proposals.setBilled` does not accept `RequestInit` (legacy signature `(id) => ...`).
+
+---
+
+# 14. AI Usage Guidelines
+
+- **Always** instantiate via `new DolibarrApi(url, key)` (or `getApi()` with env vars). Never construct raw `fetch` calls — use `api.get/post/put/patch/delete` for endpoints not yet wrapped.
+- **Prefer typed module methods** (`api.products.list`) over generic helpers when both exist.
+- **Re-fetch after `create`**: every `create` returns a number (ID), not the persisted entity. Use the returned ID with `getById(id)`.
+- **Field presence is never guaranteed**: schemas are `.partial().catchall(z.any())`. Always check or default fields. Do not destructure required-looking fields without fallbacks.
+- **Do not invent endpoints**. If a method isn't in the documented surface, fall back to `api.get("<endpoint>", params)` rather than guessing a wrapper. Cross-reference `docs/REST_API_LIST.md`.
+- **Authentication**: the `DOLAPIKEY` header is set automatically. Do not add `Authorization` headers.
+- **`sqlfilters`**: build with `forgeSQLFilters` for safety. Never inject untrusted user strings — Dolibarr does not sanitize this server-side beyond its own parser.
+- **Lifecycle ordering**: `create` → `validate` → optional `close`/`setToPaid`/etc. Many actions (e.g. invoice creation from order) require the source object to be validated first.
+- **Errors**: every method throws `Error(statusText)` on non-2xx. Wrap network calls in try/catch and inspect the message; there is no structured error payload.
+- **Type safety**: import `Product`, `Thirdparty`, `Proposal`, `Invoice`, `Order`, `Line`, etc. from the package root. Avoid `as any` in user code; prefer `Partial<T>` for create/update payloads.
+- **`Date` fields**: most are Unix timestamps in seconds (e.g. `Math.ceil(Date.now() / 1000)`). Some endpoints (e.g. `contracts.activateLine`) accept ISO strings — follow the parameter type.
+- **`init: RequestInit`** is always last and optional. Use it for `signal` (AbortController), `cache`, or extra headers — but do not override `DOLAPIKEY`/`Content-Type`.
+
+---
+
+# 15. Limitations & Assumptions
+
+- Targets Dolibarr v22.0.4. Backward compatible with v17.0.2+, but newer endpoints may be missing on older servers — the SDK does not gate by version.
+- Schemas are loose by design (`.partial().catchall(z.any())`) — no field-level guarantees, no enum strictness on most reference fields.
+- Some return types are `unknown` / `RecordUnknown` where the Dolibarr API response shape is not stable enough to type strictly (e.g. some `products` attribute endpoints, `webhook` triggers).
+- `as any` casts may be required in user code when constructing payloads, because Zod-derived types don't enforce minimum required fields (they're all optional).
+- No retry/backoff logic. No request cancellation built in (use `init.signal`).
+- No structured error types — only `Error(statusText)`.
+- No batch helpers besides `proposals.addLines`. Most modules require one call per entity.
+- `getApi()` calls `String(process.env.DOLIBARR_API_URL)` at import time; if env vars are unset, the value is `"undefined"` (string), which will fail later. Always pass explicit args in non-Node environments.
+
+---
+
+# 16. Development & Build
+
+```bash
+yarn test        # Jest — all modules + utils
+yarn build       # tsup → dist/index.cjs, dist/index.js, dist/index.d.ts, dist/test.js
+yarn test-dist   # node dist/test.js (smoke test of the built artifact)
+```
+
+Adding a new module:
+1. Clone `src/methods/_template.ts` → `src/methods/<name>.ts`.
+2. Clone `src/interfaces/_template.interfaces.ts` → `src/interfaces/<Name>.interfaces.ts`. Add to `src/interfaces/index.ts`.
+3. In `src/DolibarrApi.class.ts`: import the module, add `<name>: ReturnType<typeof <name>> = <name>.call(this)`.
+4. Clone `tests/_template.ts` → `tests/<Name>.test.ts`. One `it()` per public method.
+5. `yarn test && yarn build && yarn test-dist`.

@@ -1,7 +1,7 @@
 {
   "name": "@tosave04/dolibarr-utils-ts",
   "type": "module",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "description": "Typescript communication tools, zod schemas and utils for Dolibarr REST API",
   "author": "Thomas Savournin <tosave.vbl@gmail.com>",
   "license": "GPL-3.0",
@@ -24,7 +24,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "llms-full.txt"
   ],
   "scripts": {
     "build": "tsup",
@@ -32,8 +34,8 @@
     "test-dist": "node dist/test.js",
     "login": "npm login",
     "publish:build": "npm run test && npm run build && npm run test-dist",
-    "publish:upload": "node scripts/publish-npm.js publish --access public",
-    "publish:beta": "node scripts/publish-npm.js publish --tag beta"
+    "publish:upload": "node scripts/publish-npm.cjs publish --access public",
+    "publish:beta": "node scripts/publish-npm.cjs publish --tag beta"
   },
   "devDependencies": {
     "@types/jest": "^30.0.0",

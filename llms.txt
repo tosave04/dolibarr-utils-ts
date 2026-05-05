@@ -1,0 +1,222 @@
+# @tosave04/dolibarr-utils-ts
+
+> TypeScript SDK for the Dolibarr REST API (target v22.0.4, compatible v17.0.2+). Provides a single `DolibarrApi` client covering 44 modules, Zod 4 schemas for all Dolibarr objects, and helper utilities. Dual CJS + ESM build with full `.d.ts` types.
+
+## Install
+
+```bash
+npm install @tosave04/dolibarr-utils-ts
+# or
+yarn add @tosave04/dolibarr-utils-ts
+```
+
+Requires Node.js >= 18 (native `fetch`). Zod 4 is an optional peer dependency.
+
+## Quick Start
+
+```typescript
+import { DolibarrApi } from "@tosave04/dolibarr-utils-ts"
+
+const api = new DolibarrApi(
+	process.env.DOLIBARR_API_URL!, // e.g. "https://my-dolibarr.tld/api/index.php"
+	process.env.DOLIBARR_API_KEY!  // DOLAPIKEY token
+)
+
+// Health check
+await api.status.ping?.() // or: await api.ping?.()
+
+// List proposals
+const proposals = await api.proposals.list({
+	sortfield: "t.rowid",
+	sortorder: "ASC",
+	limit: 50,
+})
+```
+
+## Core Concepts
+
+### Single client class
+
+`DolibarrApi(api_url, api_key?)` is the only entrypoint. Each Dolibarr REST module is exposed as a property on the instance (e.g. `api.products`, `api.thirdparties`, `api.invoices`).
+
+### Authentication
+
+The constructor stores `api_key` and injects it as the `DOLAPIKEY` HTTP header on every request. `Accept: application/json` is always set; `Content-Type: application/json;charset=utf-8` is added on POST/PUT/PATCH.
+
+### Low-level HTTP
+
+The class exposes generic typed methods you can use for endpoints not yet wrapped:
+
+- `api.get<R>(path, params?, init?)` — query string built from `params`
+- `api.post<R>(path, data?, init?)`
+- `api.put<R>(path, data, init?)`
+- `api.patch<R>(path, data?, init?)`
+- `api.delete<R>(path, params?, init?)`
+
+`init` is a standard `RequestInit` (useful for `cache`, `signal`, custom headers).
+
+### Module pattern
+
+Each module is a function bound to the `DolibarrApi` instance via `Function.call(this)` and returns an object of methods. The class composes them with helpers:
+
+- `commonList<P, R>(module)` → `(params?, init?) => Promise<R[]>`
+- `commonCreate<T>(module)` → `(data: Partial<T>, init?) => Promise<number>` (returns new ID)
+- `commonGetById<P, R>(module)` → `(id, params?, init?) => Promise<R>`
+- `commonUpdate<T>(module)` → `(id, data: Partial<T>, init?) => Promise<T>`
+- `commonDelete(module)` → `(id, init?) => Promise<{ success: { code; message } }>`
+- `commonGetByRef`, `commonGetByRefExt`, `commonGetByEmail`
+- `commonValidate`, `commonClose`, `commonSetToDraft`
+- `commonAddLine`, `commonAddLines`, `commonGetLines`, `commonUpdateLine`, `commonDeleteLine`
+- `commomLinkContact`, `commonUnlinkContact`
+
+## API Conventions
+
+- **CRUD naming**: `list`, `create`, `getById`, `update`, `delete` (the helper exports `delete` even though it's a reserved word — accessed via property syntax).
+- **Standard list params**: `{ sortfield?, sortorder?: "ASC" | "DESC", limit?, page?, sqlfilters? }`.
+- **`sqlfilters`**: raw Dolibarr SQL filter string. Use the helper `forgeSQLFromFilters` (exported) to build it, or pass a string directly: `(t.nom:like:'%foo%')`.
+- **IDs**: `create` returns the new numeric ID (`number`), not the full object. Re-fetch with `getById` if needed.
+- **Typing**: All Zod schemas use `.partial().catchall(z.any())` — every field is optional and unknown fields are preserved. Treat returned objects as best-effort typed; do not rely on field presence without checks.
+- **Errors**: Non-2xx responses throw `new Error(response.statusText)`. Wrap calls in try/catch.
+- **ESM imports** in source use `.js` extensions; consumers import normally from the package root.
+
+## Key Modules
+
+44 modules, all reachable as `api.<module>`:
+
+`accountancy`, `agendaevents`, `bankaccounts`, `boms`, `categories`, `contacts`,
+`contracts`, `documents`, `donations`, `eventattendees`, `expensereports`,
+`interventions`, `invoices`, `knowledgemanagement`, `login`, `members`, `mos`,
+`multicurrencies`, `objectlinks`, `orders`, `partnerships`, `products`,
+`projects`, `proposals`, `receptions`, `recruitments`, `salaries`, `setup`,
+`shipments`, `status`, `stockmovements`, `subscriptions`, `supplierinvoices`,
+`supplierorders`, `supplierproposals`, `tasks`, `thirdparties`, `tickets`,
+`users`, `warehouses`, `webhook`, `workstations`, `zapier`.
+
+Each ships standard CRUD plus module-specific operations (e.g. `products.getCategories`, `products.addPurchasePrice`, `proposals.validate`, `invoices.addLine`, `thirdparties.getByEmail`).
+
+## Common Tasks
+
+### Instantiate
+
+```typescript
+import { DolibarrApi, getApi } from "@tosave04/dolibarr-utils-ts"
+
+const api = new DolibarrApi(url, key)
+// or, using DOLIBARR_API_URL / DOLIBARR_API_KEY env vars:
+const api2 = getApi()
+```
+
+### List with filtering
+
+```typescript
+const products = await api.products.list({
+	sortfield: "t.ref",
+	sortorder: "ASC",
+	limit: 100,
+	sqlfilters: "(t.tosell:=:1)",
+})
+```
+
+### Get by ID / ref
+
+```typescript
+const product = await api.products.getById(42, {
+	includestockdata: 1,
+	includesubproducts: false,
+	includeparentid: false,
+	includetrans: false,
+})
+```
+
+### Create
+
+```typescript
+const newId = await api.products.create({
+	ref: "SKU-001",
+	label: "New Product",
+	price: 100,
+	type: 0, // 0 = product, 1 = service
+})
+```
+
+### Update
+
+```typescript
+await api.products.update(newId, { label: "Updated label", price: 150 })
+```
+
+### Delete
+
+```typescript
+await api.products.delete(newId)
+```
+
+### Create a proposal with lines
+
+```typescript
+import { createProposal } from "@tosave04/dolibarr-utils-ts"
+
+const { proposalId, proposal } = await createProposal(
+	{
+		socid: 1,
+		ref_client: "CMD-2025-001",
+		lines: [
+			{ fk_product: 42, qty: 2, subprice: 100, tva_tx: 20 },
+		],
+	} as any,
+	false, // onlyId
+	api
+)
+```
+
+### Search customers
+
+```typescript
+import { customerResearch } from "@tosave04/dolibarr-utils-ts"
+
+const matches = await customerResearch({ search: "Acme" }, api)
+```
+
+### Validate Dolibarr objects with Zod
+
+```typescript
+import { ProductSchema } from "@tosave04/dolibarr-utils-ts"
+
+const raw = await api.products.getById(42)
+const parsed = ProductSchema.parse(raw) // partial + catchall, never throws on extra fields
+```
+
+## Important Files
+
+- `src/DolibarrApi.class.ts` — Main class, all module bindings, `commonXxx` helpers.
+- `src/index.ts` — Public exports: `DolibarrApi`, all interfaces, all utils.
+- `src/methods/_rest.ts` — Low-level `get`/`post`/`put`/`patch`/`delete` (uses native `fetch`).
+- `src/methods/<module>.ts` — One file per Dolibarr module (e.g. `products.ts`, `thirdparties.ts`).
+- `src/interfaces/<Name>.interfaces.ts` — Zod schema (`<Name>Schema`) + TS interface (`<Name>`).
+- `src/interfaces/CommonObject.interfaces.ts` — Base schema extended by most entity schemas.
+- `src/utils/getApi.ts` — Factory using `DOLIBARR_API_URL` / `DOLIBARR_API_KEY` env vars.
+- `src/utils/customerResearch.ts` — Pre-built customer search by name/alias/code/phone.
+- `src/utils/createProposal.ts` — Helper to create a proposal and optionally fetch it back.
+- `src/utils/miscellaneous/forgeSQLFromFilters.ts` — Builds Dolibarr `sqlfilters` strings.
+- `docs/REST_API_LIST.md` — Authoritative endpoint catalog.
+
+## AI Usage Guidelines
+
+- **Always go through `DolibarrApi`**. Do not call `fetch` directly; use `api.get/post/put/patch/delete` for endpoints without a wrapper.
+- **Prefer the typed module method** (`api.products.list`) over generic `api.get("products")` when both exist.
+- **`create` returns a number (ID)**, not the entity. Always `getById` afterwards if you need the persisted object.
+- **Treat all schema fields as optional**. Schemas are `.partial().catchall(z.any())` — never assume a field is present; check or default it.
+- **Do not invent endpoints or methods.** If unsure, fall back to `api.get("<endpoint>")` rather than guessing a wrapper name. The full endpoint list is in `docs/REST_API_LIST.md`.
+- **`sqlfilters` is raw SQL-ish syntax** specific to Dolibarr (`(t.field:operator:value)`). Use `forgeSQLFromFilters` when composing programmatically; never inject untrusted input.
+- **Authentication is the `DOLAPIKEY` header**, set automatically by the constructor — do not add `Authorization` headers manually.
+- **Errors are thrown** as plain `Error(statusText)`; wrap network calls in try/catch and surface meaningful messages to the user.
+- **TypeScript strict**: do not use `as any` in user code; rely on exported interfaces (`Product`, `Thirdparty`, `Proposal`, `Invoice`, `Order`, `Line`, …).
+- **Imports**: import the named symbol from the package root (`@tosave04/dolibarr-utils-ts`). Do not deep-import from `dist/` or `src/`.
+
+## Development
+
+```bash
+yarn test        # Jest test suites (mocks fetch globally)
+yarn build       # tsup → dist/ (CJS + ESM + DTS)
+yarn test-dist   # Smoke test the built artifact (node dist/test.js)
+```
